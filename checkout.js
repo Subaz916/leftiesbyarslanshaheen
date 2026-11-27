@@ -81,6 +81,7 @@
           const orderDate = new Date().toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" });
           const newOrder = {
             orderId,
+            deviceId: getDeviceId(),
             orderDate,
             customer: { fullName, phone, email, city, address, landmark },
             items: JSON.parse(JSON.stringify(cart)),

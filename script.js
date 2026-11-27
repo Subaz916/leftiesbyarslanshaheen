@@ -4,8 +4,10 @@
     // =========================================================================
     let FREE_SHIPPING_THRESHOLD = 5000;
     let COD_SHIPPING_FEE = 250;
+    const DEVICE_ID_STORAGE_KEY = "lefties-device-id";
 
     const DEFAULT_PRODUCT_INFO = {
+
       craftPoints: [
         "Designed & pattern-graded at Lefties Brand Arslan Shaheen Atelier",
         "Pre-shrunk, enzyme-washed yarns for zero color fade",
@@ -259,12 +261,40 @@
       notifyCartChanged();
     }
 
+    function getDeviceId() {
+      let deviceId = "";
+      if (typeof localStorage !== "undefined") {
+        try {
+          deviceId = localStorage.getItem(DEVICE_ID_STORAGE_KEY) || "";
+        } catch (error) {
+          deviceId = "";
+        }
+      }
+      if (!deviceId) {
+        deviceId = typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `DEV-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        if (typeof localStorage !== "undefined") {
+          try {
+            localStorage.setItem(DEVICE_ID_STORAGE_KEY, deviceId);
+          } catch (error) {}
+        }
+      }
+      return deviceId;
+    }
+
+    function getMyOrders() {
+      const deviceId = getDeviceId();
+      return placedOrders.filter((order) => order.deviceId === deviceId);
+    }
+
     function saveOrders() {
       persistStore();
       renderOrderBadges();
     }
 
     function saveProductReviews() {
+
       persistStore();
     }
 
@@ -376,8 +406,9 @@
 
     function renderOrderBadges() {
       document.querySelectorAll("[data-orders-badge]").forEach((el) => {
-        el.textContent = placedOrders.length;
+        el.textContent = getMyOrders().length;
       });
+
     }
 
     function addItemToCart(newItem) {

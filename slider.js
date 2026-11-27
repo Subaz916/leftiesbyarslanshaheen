@@ -183,7 +183,7 @@
     async function handleSlideImageUpload(idx, input) {
       const file = input.files[0];
       if (!file) return;
-      const url = await imageFileToURL(file, 1200, "image/webp", 0.72);
+      const url = await imageFileToURL(file, 1200, "image/webp", 0.72, "sliders");
       if (!url) return;
       const card = document.querySelector(`.admin-slide-card[data-slide-index="${idx}"]`);
       card.querySelector('[data-slide-field="image"]').value = url;

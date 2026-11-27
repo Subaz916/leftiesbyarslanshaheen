@@ -1,4 +1,24 @@
-    async function imageFileToURL(file, maxSize = 1000, outputType = "image/webp", quality = 0.7) {
+    let bucketUploadWarningShown = false;
+
+    function warnBucketUpload() {
+      if (bucketUploadWarningShown) return;
+      bucketUploadWarningShown = true;
+      showToast("Bucket upload failed. Run supabase-schema.sql in Supabase SQL Editor.");
+    }
+
+    function dataURLToFile(dataURL, fallbackName = "image.webp") {
+      const parts = String(dataURL).split(",");
+      const meta = parts[0] || "";
+      const mime = (meta.match(/data:([^;]+)/) || [null, "image/webp"])[1];
+      const binary = atob(parts[1] || "");
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+      const subtype = mime.split("/")[1].split("+")[0].replace("jpeg", "jpg");
+      const name = String(fallbackName || "image").replace(/\.[^.]+$/, "") + "." + subtype;
+      return new File([bytes], name, { type: mime });
+    }
+
+    async function imageFileToURL(file, maxSize = 1000, outputType = "image/webp", quality = 0.7, folder = "products") {
       if (!file || !file.type.startsWith("image/")) {
         showToast("Choose an image file.");
         return null;
@@ -15,7 +35,7 @@
         reader.readAsDataURL(file);
       });
 
-      return new Promise((resolve) => {
+      const compressed = await new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
           const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
@@ -33,6 +53,31 @@
         img.onerror = () => resolve(original);
         img.src = original;
       });
+
+      if (typeof uploadImageToSupabase === "function") {
+        try {
+          const uploaded = await uploadImageToSupabase(dataURLToFile(compressed, file.name), folder);
+          if (uploaded) return uploaded;
+          warnBucketUpload();
+        } catch (error) {
+          warnBucketUpload();
+        }
+      }
+      return compressed;
+    }
+
+    async function dataURLToPublicURL(url, folder) {
+      if (!url || typeof url !== "string" || !url.startsWith("data:image/") || url.startsWith("data:image/svg")) return url;
+      if (typeof uploadImageToSupabase !== "function") return url;
+      const compressed = await compressImageURL(url, 1000, 0.7);
+      try {
+        const uploaded = await uploadImageToSupabase(dataURLToFile(compressed, "image.webp"), folder);
+        if (!uploaded) warnBucketUpload();
+        return uploaded || url;
+      } catch (error) {
+        warnBucketUpload();
+        return url;
+      }
     }
 
     async function compressImageURL(url, maxSize = 1000, quality = 0.7) {
@@ -80,6 +125,57 @@
         showToast(`Images optimized. Data ${before} → ${after} chars.`);
       } catch (error) {
         showToast("Image optimization failed.");
+      } finally {
+        button.disabled = false;
+        button.innerHTML = originalHTML;
+      }
+    }
+
+    async function migrateStoreImagesToBucket() {
+      const button = document.getElementById("admin-migrate-images-btn");
+      const originalHTML = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = "<span>Moving images to bucket...</span>";
+      const before = JSON.stringify(getStoreStateSnapshot()).length;
+      let moved = 0;
+
+      try {
+        const migratedProducts = [];
+        for (const product of PRODUCTS) {
+          const copy = JSON.parse(JSON.stringify(product));
+          const images = [];
+          for (const url of copy.images || []) {
+            const nextURL = await dataURLToPublicURL(url, "products");
+            if (nextURL !== url) moved += 1;
+            images.push(nextURL);
+          }
+          copy.images = images;
+          migratedProducts.push(copy);
+        }
+        saveProducts(migratedProducts);
+
+        const next = JSON.parse(JSON.stringify(siteConfig));
+        for (const category of next.categories || []) {
+          const nextURL = await dataURLToPublicURL(category.image, "categories");
+          if (nextURL !== category.image) moved += 1;
+          category.image = nextURL;
+        }
+        for (const slide of next.slides || []) {
+          const nextURL = await dataURLToPublicURL(slide.image, "sliders");
+          if (nextURL !== slide.image) moved += 1;
+          slide.image = nextURL;
+        }
+        const nextFavicon = await dataURLToPublicURL(next.favicon, "brand");
+        if (nextFavicon !== next.favicon) moved += 1;
+        next.favicon = nextFavicon;
+        saveSiteConfig(next);
+
+        if (typeof persistStore === "function") await persistStore();
+        const after = JSON.stringify(getStoreStateSnapshot()).length;
+        renderAllAdmin();
+        showToast(`Moved ${moved} images to bucket. Data ${before} → ${after} chars.`);
+      } catch (error) {
+        showToast("Bucket migration failed.");
       } finally {
         button.disabled = false;
         button.innerHTML = originalHTML;
@@ -135,7 +231,7 @@
     async function handleCategoryImageUpload(input) {
       const file = input.files[0];
       if (!file) return;
-      const url = await imageFileToURL(file, 900, "image/webp", 0.7);
+      const url = await imageFileToURL(file, 900, "image/webp", 0.7, "categories");
       if (!url) return;
       document.getElementById("category-image").value = url;
       setSinglePreview("category-image-preview", url, "Category image", "removeCategoryImage()");
@@ -959,6 +1055,7 @@
       document.getElementById("admin-delete-all-orders-btn").addEventListener("click", adminDeleteAllOrders);
       document.getElementById("admin-delete-all-orders-data-btn").addEventListener("click", adminDeleteAllOrders);
       document.getElementById("admin-optimize-images-btn").addEventListener("click", optimizeStoreImages);
+      document.getElementById("admin-migrate-images-btn").addEventListener("click", migrateStoreImagesToBucket);
 
       document.getElementById("admin-product-add-btn").addEventListener("click", () => {
         resetProductForm();

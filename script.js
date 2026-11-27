@@ -401,19 +401,23 @@
     }
 
     async function hydrateStore() {
+      setPreloaderStatus("Loading saved store...");
       const cached = await loadStoreStateCache();
       if (cached && Object.keys(cached).length) {
         await applyStoreData(cached);
         notifyStoreUpdateCallbacks(false);
       }
 
+      setPreloaderStatus("Connecting to database...");
       const remote = await loadStoreStateFromSupabase();
       if (remote) {
+        setPreloaderStatus("Loading latest products...");
         await applyStoreData(remote);
         await saveStoreStateCache({ ...getStoreStateSnapshot(), adminPasswordHash });
       } else if (!adminPasswordHash) {
         adminPasswordHash = await hashAdminPassword(DEFAULT_ADMIN_PASSWORD);
       }
+      setPreloaderStatus("Opening store...");
     }
 
 
@@ -752,6 +756,35 @@
       showToast("Right click is disabled on this website.");
     });
 
+    function ensurePreloader() {
+      if (document.getElementById("site-preloader")) return;
+      const preloader = document.createElement("div");
+      preloader.id = "site-preloader";
+      preloader.setAttribute("role", "status");
+      preloader.setAttribute("aria-live", "polite");
+      preloader.innerHTML = `
+        <div class="site-preloader-card">
+          <div class="site-preloader-ring"></div>
+          <div class="site-preloader-title">Lefties</div>
+          <div class="site-preloader-status" id="site-preloader-status">Loading database...</div>
+        </div>
+      `;
+      (document.body || document.documentElement).appendChild(preloader);
+    }
+
+    function setPreloaderStatus(message) {
+      const status = document.getElementById("site-preloader-status");
+      if (status) status.textContent = message;
+    }
+
+    function hidePreloader() {
+      const preloader = document.getElementById("site-preloader");
+      if (!preloader || preloader.classList.contains("is-hidden")) return;
+      preloader.classList.add("is-hidden");
+      setTimeout(() => preloader.remove(), 400);
+    }
+
+    ensurePreloader();
     const hydrationPromise = hydrateStore();
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -782,7 +815,9 @@
         renderCartBadges();
         renderOrderBadges();
         notifyStoreUpdateCallbacks(true);
+        hidePreloader();
       }).catch(() => {
         showToast("Database load failed. Check supabase.js settings.");
+        hidePreloader();
       });
     });

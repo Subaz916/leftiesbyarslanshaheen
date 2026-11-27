@@ -138,6 +138,28 @@
               <button id="admin-product-add-btn" type="button" class="px-4 py-2.5 rounded-full bg-charcoal text-ivory text-xs font-semibold"><i class="fa-solid fa-plus mr-1"></i> Add Product</button>
             </div>
           </div>
+          <div class="bg-sand/60 p-5 rounded-2xl border border-charcoal/10 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-3">
+              <h3 class="font-serif text-xl font-semibold">Bulk Add Products</h3>
+              <p class="text-xs text-muted">Upload 10 images to create 10 products. Set one category and one price for all.</p>
+            </div>
+            <div>
+              <label class="admin-label">Category</label>
+              <select id="admin-bulk-category" class="admin-input"></select>
+            </div>
+            <div>
+              <label class="admin-label">Price For Each Product (Rs.)</label>
+              <input id="admin-bulk-price" type="number" min="1" step="1" value="700" class="admin-input" />
+            </div>
+            <div>
+              <label class="admin-label">Product Images</label>
+              <input id="admin-bulk-images" type="file" accept="image/*" multiple class="admin-input" />
+              <p class="text-[10px] text-muted mt-1">Example: 10 images = 10 separate products.</p>
+            </div>
+            <div class="sm:col-span-3">
+              <button id="admin-bulk-add-btn" type="button" class="px-5 py-3 rounded-full bg-emerald-900 text-white text-xs font-semibold"><i class="fa-solid fa-layer-group mr-1"></i> Add Bulk Products</button>
+            </div>
+          </div>
           <label class="inline-flex items-center gap-2 text-xs font-semibold"><input id="admin-products-select-all" type="checkbox" class="w-4 h-4 accent-terracotta" /> Select all products</label>
           <div id="admin-product-form-wrap" class="hidden">
           <form id="admin-product-form" class="bg-sand/60 p-5 rounded-2xl border border-charcoal/10 grid grid-cols-1 sm:grid-cols-2 gap-4">

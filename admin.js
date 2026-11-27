@@ -510,7 +510,86 @@
       return points.length ? points : existing;
     }
 
+    function renderBulkCategoryOptions() {
+      const select = document.getElementById("admin-bulk-category");
+      if (!select) return;
+      const current = select.value;
+      select.innerHTML = typeof adminCategoryOptions === "function"
+        ? adminCategoryOptions(current)
+        : '<option value="">Select a category</option>';
+    }
+
+    async function addBulkProducts() {
+      const input = document.getElementById("admin-bulk-images");
+      const category = document.getElementById("admin-bulk-category").value.trim();
+      const price = Math.max(0, Number(document.getElementById("admin-bulk-price").value) || 0);
+      const files = Array.from(input.files || []);
+      if (!category) {
+        showToast("Select a category first.");
+        return;
+      }
+      if (!price) {
+        showToast("Enter a price for each product.");
+        return;
+      }
+      if (!files.length) {
+        showToast("Upload at least one product image.");
+        return;
+      }
+
+      const button = document.getElementById("admin-bulk-add-btn");
+      const originalHTML = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = "<span>Adding products...</span>";
+
+      try {
+        const images = [];
+        for (const file of files) {
+          const image = await imageFileToURL(file);
+          if (image) images.push(image);
+        }
+        if (!images.length) {
+          showToast("No images were added.");
+          return;
+        }
+
+        const next = [...PRODUCTS];
+        const startId = PRODUCTS.reduce((max, product) => Math.max(max, Number(product.id) || 0), 0) + 1;
+        images.forEach((image, idx) => {
+          const id = startId + idx;
+          next.push({
+            id,
+            name: `${category} ${String(idx + 1).padStart(2, "0")}`,
+            category,
+            sku: `BULK-${id}`,
+            basePrice: price,
+            comparePrice: price,
+            badge: "NEW",
+            featured: false,
+            isNew: true,
+            inStock: true,
+            images: [image],
+            description: `${category} bulk upload.`,
+            productInfo: { craftText: "", craftPoints: [], sizeRows: [], codText: "", exchangeText: "" },
+            colors: [{ name: "As Shown", hex: "#C2A382", code: "AS" }],
+            fitVariants: [{ label: "Standard", delta: 0, code: "STD" }],
+            editionVariants: [{ label: "Original", delta: 0, code: "ORG" }]
+          });
+        });
+        saveProducts(next);
+        input.value = "";
+        renderAdminProducts();
+        showToast(`${images.length} products added.`);
+      } catch (error) {
+        showToast("Bulk add failed.");
+      } finally {
+        button.disabled = false;
+        button.innerHTML = originalHTML;
+      }
+    }
+
     function renderAdminProducts() {
+      renderBulkCategoryOptions();
       document.getElementById("admin-products-list").innerHTML = PRODUCTS.map((product, idx) => `
         <div class="admin-card bg-sand/60 p-4 rounded-2xl border border-charcoal/10 flex flex-wrap items-center justify-between gap-3" style="animation-delay:${idx * 55}ms">
           <div class="flex items-start gap-3 min-w-0">
@@ -833,6 +912,7 @@
         resetProductForm();
         openAdminProductForm();
       });
+      document.getElementById("admin-bulk-add-btn").addEventListener("click", addBulkProducts);
 
       document.getElementById("admin-product-close-btn").addEventListener("click", closeAdminProductForm);
       document.getElementById("product-image-add-btn").addEventListener("click", () => document.getElementById("product-image-upload").click());

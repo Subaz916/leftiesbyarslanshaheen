@@ -647,7 +647,31 @@
       return true;
     }
 
+    function deleteOrder(orderId) {
+      const index = placedOrders.findIndex((order) => order.orderId === orderId);
+      if (index < 0) return false;
+      const [removed] = placedOrders.splice(index, 1);
+      productReviews = productReviews.filter((review) => review.orderId !== removed.orderId);
+      if (lastOrderId === removed.orderId) lastOrderId = "";
+      saveOrders();
+      saveProductReviews();
+      return true;
+    }
+
+    function deleteAllOrders() {
+      if (placedOrders.length === 0) return 0;
+      const deletedIds = new Set(placedOrders.map((order) => order.orderId));
+      const count = placedOrders.length;
+      placedOrders = [];
+      productReviews = productReviews.filter((review) => !deletedIds.has(review.orderId));
+      lastOrderId = "";
+      saveOrders();
+      saveProductReviews();
+      return count;
+    }
+
     function getSalesSummary() {
+
       const totalOrders = placedOrders.length;
       const revenue = placedOrders.reduce((sum, order) => sum + Number(order.grandTotal || 0), 0);
       const itemsSold = placedOrders.reduce((sum, order) => sum + (order.items || []).reduce((qty, item) => qty + Number(item.qty || 0), 0), 0);

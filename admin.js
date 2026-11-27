@@ -242,6 +242,20 @@
       }
     }
 
+    function adminDeleteOrder(orderId) {
+      if (!confirm(`Delete order ${orderId} permanently? This cannot be undone.`)) return;
+      if (!deleteOrder(orderId)) return;
+      renderAllAdmin();
+      showToast(`Order ${orderId} deleted.`);
+    }
+
+    function adminDeleteAllOrders() {
+      if (!confirm("Delete all orders permanently from Supabase? This cannot be undone.")) return;
+      const count = deleteAllOrders();
+      renderAllAdmin();
+      showToast(count ? `${count} orders deleted.` : "No orders to delete.");
+    }
+
     function renderAdminOrders() {
       const filter = document.getElementById("admin-order-filter").value;
       const list = placedOrders.filter((order) => {
@@ -261,6 +275,7 @@
             <div class="flex flex-wrap gap-2">
               <button onclick="sendCustomerWhatsApp('${order.orderId}')" class="px-3 py-2 rounded-full bg-emerald-800 text-white text-[11px] font-semibold"><i class="fa-brands fa-whatsapp mr-1"></i> Confirm to Customer</button>
               <a href="track-order.html?id=${order.orderId}" class="px-3 py-2 rounded-full bg-charcoal text-ivory text-[11px] font-semibold">View Tracking</a>
+              <button onclick="adminDeleteOrder('${order.orderId}')" class="px-3 py-2 rounded-full bg-red-700 text-white text-[11px] font-semibold"><i class="fa-solid fa-trash mr-1"></i> Delete</button>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -813,6 +828,8 @@
       });
 
       document.getElementById("admin-order-filter").addEventListener("change", renderAdminOrders);
+      document.getElementById("admin-delete-all-orders-btn").addEventListener("click", adminDeleteAllOrders);
+      document.getElementById("admin-delete-all-orders-data-btn").addEventListener("click", adminDeleteAllOrders);
 
       document.getElementById("admin-product-add-btn").addEventListener("click", () => {
         resetProductForm();

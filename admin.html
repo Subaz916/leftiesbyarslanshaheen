@@ -115,11 +115,14 @@
               <h2 class="font-serif text-3xl font-semibold">Orders</h2>
               <p class="text-xs sm:text-sm text-muted">Change status and send confirmation to customer WhatsApp.</p>
             </div>
-            <select id="admin-order-filter" class="px-4 py-2.5 text-xs bg-ivory border border-charcoal/15 rounded-xl">
-              <option value="all">All Orders</option>
-              <option value="pending">Pending</option>
-              <option value="delivered">Delivered</option>
-            </select>
+            <div class="flex flex-wrap gap-2">
+              <select id="admin-order-filter" class="px-4 py-2.5 text-xs bg-ivory border border-charcoal/15 rounded-xl">
+                <option value="all">All Orders</option>
+                <option value="pending">Pending</option>
+                <option value="delivered">Delivered</option>
+              </select>
+              <button id="admin-delete-all-orders-btn" type="button" class="px-4 py-2.5 rounded-full bg-red-700 text-white text-xs font-semibold"><i class="fa-solid fa-trash mr-1"></i> Delete All Orders</button>
+            </div>
           </div>
           <div id="admin-orders-list" class="space-y-3"></div>
         </section>
@@ -383,6 +386,7 @@
             <button id="admin-import-btn" class="px-5 py-3 rounded-full bg-sand text-charcoal text-xs font-semibold"><i class="fa-solid fa-upload mr-1"></i> Import JSON</button>
             <input id="admin-import-file" type="file" accept="application/json" class="hidden" />
             <button id="admin-clear-demo-data-btn" class="px-5 py-3 rounded-full bg-terracotta text-white text-xs font-semibold"><i class="fa-solid fa-broom mr-1"></i> Delete Demo Products &amp; Categories</button>
+            <button id="admin-delete-all-orders-data-btn" class="px-5 py-3 rounded-full bg-red-700 text-white text-xs font-semibold"><i class="fa-solid fa-trash mr-1"></i> Delete All Orders</button>
             <button id="admin-reset-site-btn" class="px-5 py-3 rounded-full bg-terracotta text-white text-xs font-semibold"><i class="fa-solid fa-rotate-left mr-1"></i> Reset Site</button>
           </div>
           <p class="text-xs text-muted">Orders, products, categories, and settings stay saved in Supabase.</p>

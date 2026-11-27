@@ -280,7 +280,7 @@
 
     function openAdminProductForm() {
       document.getElementById("admin-product-form-wrap").classList.remove("hidden");
-      document.getElementById("admin-product-form-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
+      smoothScrollToElement(document.getElementById("admin-product-form-wrap"), 24);
     }
 
     function closeAdminProductForm() {

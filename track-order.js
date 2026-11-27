@@ -105,7 +105,7 @@
         </div>`;
 
       result.classList.remove("hidden");
-      result.scrollIntoView({ behavior: "smooth", block: "start" });
+      smoothScrollToElement(result, 88);
     }
 
     document.addEventListener("DOMContentLoaded", async () => {

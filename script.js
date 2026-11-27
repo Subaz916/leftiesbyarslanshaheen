@@ -5,6 +5,51 @@
     let FREE_SHIPPING_THRESHOLD = 5000;
     let COD_SHIPPING_FEE = 250;
     const DEVICE_ID_STORAGE_KEY = "lefties-device-id";
+    let scrollAnimationFrame = 0;
+
+    function prefersReducedMotion() {
+      return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    function easeInOutCubic(value) {
+      return value < 0.5
+        ? 4 * value * value * value
+        : 1 - Math.pow(-2 * value + 2, 3) / 2;
+    }
+
+    function animateScrollTo(targetTop, duration = 1100) {
+      if (scrollAnimationFrame) cancelAnimationFrame(scrollAnimationFrame);
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const target = Math.min(Math.max(0, targetTop), maxScroll);
+      const start = window.scrollY || window.pageYOffset || 0;
+      const distance = target - start;
+      if (Math.abs(distance) < 2) return;
+      if (prefersReducedMotion()) {
+        window.scrollTo(0, target);
+        return;
+      }
+      const startedAt = performance.now();
+      const step = (now) => {
+        const progress = Math.min(1, (now - startedAt) / duration);
+        window.scrollTo(0, start + distance * easeInOutCubic(progress));
+        if (progress < 1) {
+          scrollAnimationFrame = requestAnimationFrame(step);
+        } else {
+          scrollAnimationFrame = 0;
+        }
+      };
+      scrollAnimationFrame = requestAnimationFrame(step);
+    }
+
+    function smoothScrollToElement(element, offset = 88) {
+      if (!element) return;
+      const top = element.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - offset;
+      animateScrollTo(top);
+    }
+
+    function smoothScrollTop() {
+      animateScrollTo(0);
+    }
 
     const DEFAULT_PRODUCT_INFO = {
 
@@ -663,6 +708,22 @@
     });
 
     document.addEventListener("DOMContentLoaded", () => {
+      document.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!target || typeof target.closest !== "function") return;
+        const anchor = target.closest('a[href^="#"]');
+        if (!anchor) return;
+        const id = anchor.getAttribute("href").slice(1);
+        if (!id) return;
+        const section = document.getElementById(id);
+        if (!section) return;
+        event.preventDefault();
+        smoothScrollToElement(section);
+        try {
+          history.replaceState(null, "", `#${id}`);
+        } catch (error) {}
+      });
+
       applySiteConfig();
       renderCartBadges();
       renderOrderBadges();

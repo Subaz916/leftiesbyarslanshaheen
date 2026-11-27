@@ -261,7 +261,7 @@
       activeCategory = cat;
       updateCategoryTabsUI();
       renderAllProductsCatalog();
-      document.getElementById("all-products").scrollIntoView({ behavior: "smooth" });
+      smoothScrollToElement(document.getElementById("all-products"));
     }
 
     function resetCatalogFilters() {
@@ -288,7 +288,7 @@
       if (shouldScroll && val.trim().length > 1) {
         const catalogEl = document.getElementById("all-products");
         const rect = catalogEl.getBoundingClientRect();
-        if (rect.top > window.innerHeight || rect.bottom < 0) catalogEl.scrollIntoView({ behavior: "smooth" });
+        if (rect.top > window.innerHeight || rect.bottom < 0) smoothScrollToElement(catalogEl);
       }
     }
 

@@ -3,7 +3,7 @@
       if (!order) return;
       renderReceipt(order);
       document.getElementById("order-invoice-view").classList.remove("hidden");
-      document.getElementById("order-invoice-view").scrollIntoView({ behavior: "smooth", block: "start" });
+      smoothScrollToElement(document.getElementById("order-invoice-view"), 88);
     }
 
     function renderOrdersList() {

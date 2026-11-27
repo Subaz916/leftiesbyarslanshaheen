@@ -111,7 +111,7 @@
           renderReceipt(newOrder);
           document.getElementById("checkout-form-view").classList.add("hidden");
           document.getElementById("order-receipt-view").classList.remove("hidden");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          smoothScrollTop();
           showToast(`Order ${orderId} confirmed for Cash on Delivery!`);
         }, 650);
       });

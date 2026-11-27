@@ -36,6 +36,8 @@
 
     html {
       -webkit-text-size-adjust: 100%;
+      scroll-behavior: auto !important;
+      scroll-padding-top: 88px;
     }
 
     * {
@@ -365,6 +367,10 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+        scroll-padding-top: 0;
+      }
       body[data-page="track-order"] .track-stage *,
       body[data-page="track-order"] .track-hero,
       body[data-page="track-order"] .track-header,

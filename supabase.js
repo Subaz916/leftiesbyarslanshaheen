@@ -2,6 +2,9 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBsemp1eHl3bXhvamdhcnFhY2dkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjI2NzQsImV4cCI6MjExMTMzODY3NH0.a2IW1mDS0nkeUEuAjOt9cd8rPnHNEJBEsLNj9J_wTHM";
     const SUPABASE_STATE_ID = 1;
     const SUPABASE_STATE_TABLE = "store_state";
+    const STORE_CACHE_DB_NAME = "lefties-store-cache";
+    const STORE_CACHE_STORE_NAME = "state";
+    const STORE_CACHE_KEY = "current";
 
     function supabaseConfigured() {
       return SUPABASE_URL.indexOf("YOUR_PROJECT_ID") === -1 && SUPABASE_ANON_KEY.indexOf("YOUR_SUPABASE_ANON_KEY") === -1;
@@ -34,4 +37,53 @@
         }, { onConflict: "id" });
 
       if (result.error) throw result.error;
+    }
+
+    function openStoreCache() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === "undefined") {
+          reject(new Error("IndexedDB unavailable"));
+          return;
+        }
+        const request = indexedDB.open(STORE_CACHE_DB_NAME, 1);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(STORE_CACHE_STORE_NAME)) db.createObjectStore(STORE_CACHE_STORE_NAME);
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function loadStoreStateCache() {
+      let db = null;
+      try {
+        db = await openStoreCache();
+        return await new Promise((resolve, reject) => {
+          const request = db.transaction(STORE_CACHE_STORE_NAME, "readonly").objectStore(STORE_CACHE_STORE_NAME).get(STORE_CACHE_KEY);
+          request.onsuccess = () => resolve(request.result || null);
+          request.onerror = () => reject(request.error);
+        });
+      } catch (error) {
+        return null;
+      } finally {
+        if (db) db.close();
+      }
+    }
+
+    async function saveStoreStateCache(state) {
+      let db = null;
+      try {
+        db = await openStoreCache();
+        await new Promise((resolve, reject) => {
+          const transaction = db.transaction(STORE_CACHE_STORE_NAME, "readwrite");
+          transaction.objectStore(STORE_CACHE_STORE_NAME).put(state, STORE_CACHE_KEY);
+          transaction.oncomplete = () => resolve();
+          transaction.onerror = () => reject(transaction.error);
+        });
+      } catch (error) {
+        return;
+      } finally {
+        if (db) db.close();
+      }
     }

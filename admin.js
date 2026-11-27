@@ -1,4 +1,4 @@
-    async function imageFileToURL(file, maxSize = 1400, outputType = "image/jpeg", quality = 0.8) {
+    async function imageFileToURL(file, maxSize = 1000, outputType = "image/webp", quality = 0.7) {
       if (!file || !file.type.startsWith("image/")) {
         showToast("Choose an image file.");
         return null;
@@ -33,6 +33,57 @@
         img.onerror = () => resolve(original);
         img.src = original;
       });
+    }
+
+    async function compressImageURL(url, maxSize = 1000, quality = 0.7) {
+      if (!url || typeof url !== "string" || !url.startsWith("data:image/") || url.startsWith("data:image/svg")) return url;
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/webp", quality));
+        };
+        img.onerror = () => resolve(url);
+        img.src = url;
+      });
+    }
+
+    async function optimizeStoreImages() {
+      const button = document.getElementById("admin-optimize-images-btn");
+      const originalHTML = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = "<span>Optimizing images...</span>";
+      const before = JSON.stringify(getStoreStateSnapshot()).length;
+
+      try {
+        const optimizedProducts = [];
+        for (const product of PRODUCTS) {
+          const copy = JSON.parse(JSON.stringify(product));
+          copy.images = await Promise.all((copy.images || []).map((url) => compressImageURL(url)));
+          optimizedProducts.push(copy);
+        }
+        saveProducts(optimizedProducts);
+
+        const next = JSON.parse(JSON.stringify(siteConfig));
+        for (const category of next.categories || []) category.image = await compressImageURL(category.image);
+        for (const slide of next.slides || []) slide.image = await compressImageURL(slide.image);
+        next.favicon = await compressImageURL(next.favicon);
+        saveSiteConfig(next);
+
+        const after = JSON.stringify(getStoreStateSnapshot()).length;
+        renderAllAdmin();
+        showToast(`Images optimized. Data ${before} → ${after} chars.`);
+      } catch (error) {
+        showToast("Image optimization failed.");
+      } finally {
+        button.disabled = false;
+        button.innerHTML = originalHTML;
+      }
     }
 
     function adminThumbHTML(url, removeHandler, alt) {
@@ -72,7 +123,7 @@
           showToast("Maximum 6 product images.");
           break;
         }
-        const url = await imageFileToURL(file, 1200, "image/jpeg", 0.78);
+        const url = await imageFileToURL(file, 1000, "image/webp", 0.7);
         if (url) current.push(url);
       }
       document.getElementById("product-images").value = current.join("\n");
@@ -84,7 +135,7 @@
     async function handleCategoryImageUpload(input) {
       const file = input.files[0];
       if (!file) return;
-      const url = await imageFileToURL(file, 800, "image/jpeg", 0.76);
+      const url = await imageFileToURL(file, 900, "image/webp", 0.7);
       if (!url) return;
       document.getElementById("category-image").value = url;
       setSinglePreview("category-image-preview", url, "Category image", "removeCategoryImage()");
@@ -907,6 +958,7 @@
       document.getElementById("admin-order-filter").addEventListener("change", renderAdminOrders);
       document.getElementById("admin-delete-all-orders-btn").addEventListener("click", adminDeleteAllOrders);
       document.getElementById("admin-delete-all-orders-data-btn").addEventListener("click", adminDeleteAllOrders);
+      document.getElementById("admin-optimize-images-btn").addEventListener("click", optimizeStoreImages);
 
       document.getElementById("admin-product-add-btn").addEventListener("click", () => {
         resetProductForm();

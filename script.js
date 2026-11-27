@@ -87,7 +87,14 @@
       else storeUpdateCallbacks.push(callback);
     }
 
+    function notifyStoreUpdateCallbacks(clear = true) {
+      const callbacks = [...storeUpdateCallbacks];
+      callbacks.forEach((callback) => callback());
+      if (clear) storeUpdateCallbacks.length = 0;
+    }
+
     let lastOrderId = "";
+
     const ORDER_STATUS_STEPS = [
       "Pending Verification",
       "Order Verified",
@@ -362,8 +369,10 @@
       };
       persistQueue = persistQueue
         .catch(() => {})
-        .then(() => saveStoreStateToSupabase(snapshot));
+        .then(() => saveStoreStateToSupabase(snapshot).catch(() => {}))
+        .then(() => saveStoreStateCache(snapshot).catch(() => {}));
       return persistQueue;
+
     }
 
     async function hashAdminPassword(value) {
@@ -381,21 +390,32 @@
       await persistStore();
     }
 
+    async function applyStoreData(data) {
+      if (Array.isArray(data.products)) PRODUCTS = data.products.map((product) => ({ ...product, inStock: product.inStock !== false }));
+      if (data.siteConfig) siteConfig = mergeSiteConfig(data.siteConfig);
+      if (Array.isArray(data.cart)) cart = data.cart;
+      if (Array.isArray(data.placedOrders)) placedOrders = data.placedOrders;
+      if (Array.isArray(data.productReviews)) productReviews = data.productReviews;
+      if (data.lastOrderId) lastOrderId = data.lastOrderId;
+      adminPasswordHash = data.adminPasswordHash || adminPasswordHash || (await hashAdminPassword(DEFAULT_ADMIN_PASSWORD));
+    }
+
     async function hydrateStore() {
-      const remote = await loadStoreStateFromSupabase();
-      if (remote) {
-        if (Array.isArray(remote.products)) PRODUCTS = remote.products.map((product) => ({ ...product, inStock: product.inStock !== false }));
-        if (remote.siteConfig) siteConfig = mergeSiteConfig(remote.siteConfig);
-        if (Array.isArray(remote.cart)) cart = remote.cart;
-        if (Array.isArray(remote.placedOrders)) placedOrders = remote.placedOrders;
-        if (Array.isArray(remote.productReviews)) productReviews = remote.productReviews;
-        if (remote.lastOrderId) lastOrderId = remote.lastOrderId;
-        adminPasswordHash = remote.adminPasswordHash || (await hashAdminPassword(DEFAULT_ADMIN_PASSWORD));
-      } else {
-        adminPasswordHash = await hashAdminPassword(DEFAULT_ADMIN_PASSWORD);
+      const cached = await loadStoreStateCache();
+      if (cached && Object.keys(cached).length) {
+        await applyStoreData(cached);
+        notifyStoreUpdateCallbacks(false);
       }
 
+      const remote = await loadStoreStateFromSupabase();
+      if (remote) {
+        await applyStoreData(remote);
+        await saveStoreStateCache({ ...getStoreStateSnapshot(), adminPasswordHash });
+      } else if (!adminPasswordHash) {
+        adminPasswordHash = await hashAdminPassword(DEFAULT_ADMIN_PASSWORD);
+      }
     }
+
 
     async function applyStoreStateSnapshot(data) {
       if (Array.isArray(data.products)) PRODUCTS = data.products;
@@ -732,6 +752,8 @@
       showToast("Right click is disabled on this website.");
     });
 
+    const hydrationPromise = hydrateStore();
+
     document.addEventListener("DOMContentLoaded", () => {
       document.addEventListener("click", (event) => {
         const target = event.target;
@@ -754,12 +776,12 @@
       renderOrderBadges();
       if (storeReadyResolver) storeReadyResolver();
 
-      hydrateStore().then(() => {
+      hydrationPromise.then(() => {
         storeHydrated = true;
         applySiteConfig();
         renderCartBadges();
         renderOrderBadges();
-        storeUpdateCallbacks.splice(0).forEach((callback) => callback());
+        notifyStoreUpdateCallbacks(true);
       }).catch(() => {
         showToast("Database load failed. Check supabase.js settings.");
       });

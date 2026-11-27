@@ -1,51 +1,13 @@
-    const DEFAULT_SLIDES = [
-      {
-        image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1920&q=85",
-        badge: "Signature Atelier 2026 • Starting Rs. 3,800",
-        title: "Modern Wear, Made Properly.",
-        text: "Clean cuts, soft cottons, and calm colours. Made in Pakistan. Delivered nationwide with Cash on Delivery.",
-        primaryLabel: "Explore Collection", primaryHref: "#all-products",
-        secondaryLabel: "New Arrivals", secondaryHref: "#new-arrivals"
-      },
-      {
-        image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1920&q=85",
-        badge: "Essentials Capsule • From Rs. 3,800",
-        title: "Everyday Pieces, Better Made.",
-        text: "Boxy hoodies, cargo trousers, and easy layers. Built for comfort. Styled for city life.",
-        primaryLabel: "Shop Essentials", primaryCategory: "Essentials",
-        secondaryLabel: "View Lookbook", secondaryHref: "#featured"
-      },
-      {
-        image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1920&q=85",
-        badge: "Winter Outerwear Edit • Free COD Over Rs. 5,000",
-        title: "Outerwear With Presence.",
-        text: "Trench coats, wool layers, and leather pieces. Quiet detail, strong shape, and easy COD across Pakistan.",
-        primaryLabel: "Shop Outerwear", primaryCategory: "Outerwear",
-        secondaryLabel: "Track Order", secondaryHref: "track-order.html"
-      }
-    ];
-
     let currentSlide = 0;
     let slideInterval = null;
     let heroSliderControlsBound = false;
 
     function getSlidesToRender() {
-      const savedSlides = Array.isArray(siteConfig.slides) ? siteConfig.slides : [];
-      return savedSlides.length ? savedSlides : DEFAULT_SLIDES;
+      return Array.isArray(siteConfig.slides) ? siteConfig.slides : [];
     }
 
-    function mergeSlide(slide, index) {
-      const fallback = DEFAULT_SLIDES[index % DEFAULT_SLIDES.length] || {};
-      return {
-        ...fallback,
-        ...slide,
-        image: slide.image || fallback.image,
-        badge: slide.badge || fallback.badge,
-        title: slide.title || fallback.title,
-        text: slide.text || fallback.text,
-        primaryLabel: slide.primaryLabel || fallback.primaryLabel,
-        secondaryLabel: slide.secondaryLabel || fallback.secondaryLabel
-      };
+    function mergeSlide(slide) {
+      return { ...slide };
     }
 
     function heroPrimaryAction(slide) {
@@ -72,15 +34,25 @@
       const slidesToRender = getSlidesToRender();
       currentSlide = 0;
 
+      if (slidesToRender.length === 0) {
+        container.innerHTML = "";
+        if (dots) dots.innerHTML = "";
+        stopSliderAutoplay();
+        return;
+      }
+
       container.innerHTML = slidesToRender.map((savedSlide, idx) => {
-        const slide = mergeSlide(savedSlide, idx);
+        const slide = mergeSlide(savedSlide);
         const badgeHTML = slide.badge
           ? `<span class="hero-badge">${escapeHTML(slide.badge)}</span>`
+          : "";
+        const imageHTML = slide.image
+          ? `<img src="${escapeHTML(slide.image)}" alt="${escapeHTML(slide.title)}" class="hero-image" />`
           : "";
 
         return `
           <div class="hero-slide absolute inset-0 ${idx === 0 ? "opacity-100 z-10" : "opacity-0 pointer-events-none z-0"}" style="transform: translateX(${idx === 0 ? "0" : "-100%"});" data-slide="${idx}">
-            <img src="${escapeHTML(slide.image)}" onerror="this.onerror=null;this.src='https://placehold.co/1920x1080/141414/FAF9F6?text=Lefties+Brand+Editorial';" alt="${escapeHTML(slide.title)}" class="hero-image" />
+            ${imageHTML}
             <div class="hero-overlay"></div>
             <div class="hero-content">
               <div class="hero-copy">
@@ -263,10 +235,9 @@
       const list = document.getElementById("admin-sliders-list");
       if (!list) return;
 
-      const savedSlides = Array.isArray(siteConfig.slides) ? siteConfig.slides : [];
-      const slidesToRender = savedSlides.length ? savedSlides : DEFAULT_SLIDES;
-      list.innerHTML = slidesToRender.map((savedSlide, idx) => {
-        const slide = mergeSlide(savedSlide, idx);
+      const slidesToRender = getSlidesToRender();
+      list.innerHTML = slidesToRender.length ? slidesToRender.map((savedSlide, idx) => {
+        const slide = mergeSlide(savedSlide);
         const linkType = slideLinkType(slide);
         const productId = slideProductId(slide);
         return `
@@ -313,7 +284,7 @@
             <div class="sm:col-span-2"><label class="admin-label">Second Button Link</label><input data-slide-field="secondaryHref" value="${escapeHTML(slide.secondaryHref || "")}" placeholder="track-order.html" class="admin-input" /></div>
           </div>
         </div>`;
-      }).join("");
+      }).join("") : '<p class="text-xs text-muted">No slides saved yet. Click Add Slide to create one.</p>';
       document.querySelectorAll(".admin-slide-card").forEach(updateSlideLinkFields);
       syncBulkButtons();
     }

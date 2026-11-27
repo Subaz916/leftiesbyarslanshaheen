@@ -156,7 +156,8 @@
         ],
         productInfo: JSON.parse(JSON.stringify(DEFAULT_PRODUCT_INFO)),
         delivery: { ...DEFAULT_DELIVERY_SETTINGS },
-        slides: (typeof DEFAULT_SLIDES !== "undefined" ? DEFAULT_SLIDES : []).map((slide) => ({ ...slide })),
+        slides: [],
+
         categories: [],
 
         footerColumns: [

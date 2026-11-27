@@ -1,0 +1,8 @@
+opencode
+node_modules/
+.env
+.env.*
+.vercel/
+*.log
+.DS_Store
+Thumbs.db

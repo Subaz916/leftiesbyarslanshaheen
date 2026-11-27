@@ -1,0 +1,1007 @@
+    const ADMIN_REVENUE_DISPLAY = 308000;
+
+    async function imageFileToURL(file, maxSize = 1400, outputType = "image/jpeg", quality = 0.8) {
+      if (!file || !file.type.startsWith("image/")) {
+        showToast("Choose an image file.");
+        return null;
+      }
+      if (file.size > 12 * 1024 * 1024) {
+        showToast("Image too large. Use under 12MB.");
+        return null;
+      }
+
+      const original = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          if (outputType === "image/jpeg") {
+            ctx.fillStyle = "#FAF9F6";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL(outputType, quality));
+        };
+        img.onerror = () => resolve(original);
+        img.src = original;
+      });
+    }
+
+    function adminThumbHTML(url, removeHandler, alt) {
+      const button = removeHandler
+        ? `<button type="button" onclick="${removeHandler}" aria-label="Remove image"><i class="fa-solid fa-xmark"></i></button>`
+        : "";
+      return `<div class="admin-thumb"><img src="${escapeHTML(url)}" alt="${escapeHTML(alt)}" />${button}</div>`;
+    }
+
+    function setSinglePreview(id, url, label, removeHandler) {
+      document.getElementById(id).innerHTML = url
+        ? adminThumbHTML(url, removeHandler, label)
+        : `<div class="admin-upload-empty">No ${label.toLowerCase()} uploaded yet.</div>`;
+    }
+
+    function renderProductUploads() {
+      const urls = document.getElementById("product-images").value.split("\n").map((url) => url.trim()).filter(Boolean);
+      document.getElementById("product-upload-previews").innerHTML = urls.length
+        ? urls.map((url, idx) => adminThumbHTML(url, `removeProductImage(${idx})`, `Product image ${idx + 1}`)).join("")
+        : '<div class="admin-upload-empty">No product images uploaded yet.</div>';
+    }
+
+    function removeProductImage(idx) {
+      const urls = document.getElementById("product-images").value.split("\n").map((url) => url.trim()).filter(Boolean);
+      urls.splice(idx, 1);
+      document.getElementById("product-images").value = urls.join("\n");
+      renderProductUploads();
+    }
+
+    async function handleProductImageUpload(input) {
+      const files = [...input.files];
+      if (!files.length) return;
+      showToast("Converting images to URLs...");
+      const current = document.getElementById("product-images").value.split("\n").map((url) => url.trim()).filter(Boolean);
+      for (const file of files) {
+        if (current.length >= 6) {
+          showToast("Maximum 6 product images.");
+          break;
+        }
+        const url = await imageFileToURL(file, 1200, "image/jpeg", 0.78);
+        if (url) current.push(url);
+      }
+      document.getElementById("product-images").value = current.join("\n");
+      renderProductUploads();
+      input.value = "";
+      showToast("Product images saved as URLs.");
+    }
+
+    async function handleCategoryImageUpload(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const url = await imageFileToURL(file, 800, "image/jpeg", 0.76);
+      if (!url) return;
+      document.getElementById("category-image").value = url;
+      setSinglePreview("category-image-preview", url, "Category image", "removeCategoryImage()");
+      input.value = "";
+      showToast("Category image saved as URL.");
+    }
+
+    function removeCategoryImage() {
+      document.getElementById("category-image").value = "";
+      setSinglePreview("category-image-preview", "", "Category image", "");
+    }
+
+    async function handleFaviconUpload(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const url = await imageFileToURL(file, 128, "image/png", 1);
+      if (!url) return;
+      document.getElementById("admin-favicon").value = url;
+      setSinglePreview("admin-favicon-preview", url, "Favicon image", "removeFaviconImage()");
+      input.value = "";
+      showToast("Favicon saved as URL.");
+    }
+
+    function removeFaviconImage() {
+      document.getElementById("admin-favicon").value = "";
+      setSinglePreview("admin-favicon-preview", "", "Favicon image", "");
+    }
+
+    let adminUnlocked = false;
+
+    function unlockAdmin() {
+      adminUnlocked = true;
+      document.getElementById("admin-login").classList.add("hidden");
+      document.getElementById("admin-shell").classList.remove("hidden");
+      renderAllAdmin();
+    }
+
+    function lockAdmin() {
+      adminUnlocked = false;
+      document.getElementById("admin-shell").classList.add("hidden");
+      document.getElementById("admin-login").classList.remove("hidden");
+    }
+
+    function switchAdminTab(tab) {
+      document.querySelectorAll(".admin-tab").forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle("bg-charcoal", active);
+        btn.classList.toggle("text-ivory", active);
+        btn.classList.toggle("bg-sand", !active);
+        btn.classList.toggle("text-charcoal", !active);
+      });
+      document.querySelectorAll(".admin-panel").forEach((panel) => {
+        panel.classList.toggle("hidden", panel.id !== `admin-tab-${tab}`);
+      });
+    }
+
+    function adminStatCard(label, value, icon, tone, format, delay) {
+      return `
+        <div class="admin-card ${format === "currency" ? "admin-revenue-card" : "bg-sand/60"} p-4 rounded-2xl border border-charcoal/10 space-y-2" style="animation-delay:${delay}ms">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-wider text-muted">${label}</span>
+            <i class="fa-solid ${icon} ${tone}"></i>
+          </div>
+          <p class="admin-number font-serif text-2xl font-semibold text-charcoal" data-count-value="${value}" data-count-format="${format}">0</p>
+        </div>`;
+    }
+
+    function animateAdminNumbers() {
+      document.querySelectorAll("#dashboard-stats [data-count-value]").forEach((el) => {
+        const target = Number(el.dataset.countValue) || 0;
+        const currency = el.dataset.countFormat === "currency";
+        const startTime = performance.now();
+        const duration = 900;
+
+        function frame(now) {
+          const progress = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const value = target * eased;
+          el.textContent = currency ? formatPKR(value) : Math.round(value).toLocaleString("en-PK");
+          if (progress < 1) requestAnimationFrame(frame);
+        }
+
+        requestAnimationFrame(frame);
+      });
+    }
+
+    function renderSalesGraph() {
+      const orders = [...placedOrders].reverse().slice(-7);
+      const max = Math.max(1, ...orders.map((order) => order.grandTotal));
+      document.getElementById("sales-graph").innerHTML = orders.length ? `
+        <div class="flex h-56 items-end gap-2 sm:gap-4 overflow-x-auto pb-2">
+          ${orders.map((order, idx) => {
+            const height = Math.max(6, (order.grandTotal / max) * 100);
+            const color = getOrderStatusIndex(order) >= 5 ? "bg-emerald-700" : "bg-terracotta";
+            const label = order.orderId.replace("LBARS-", "");
+            return `
+              <div class="admin-card min-w-16 flex-1 h-full flex flex-col justify-end items-center gap-2" style="animation-delay:${idx * 80}ms">
+                <span class="admin-graph-value text-[9px] sm:text-[10px] font-semibold whitespace-nowrap">${formatPKR(order.grandTotal)}</span>
+                <div class="admin-graph-bar w-full max-w-12 rounded-t-xl ${color}" style="height:0%" data-height="${height}%"></div>
+                <span class="text-[9px] text-muted truncate max-w-16">${label}</span>
+              </div>`;
+          }).join("")}
+        </div>` : '<div class="admin-card flex h-56 items-center justify-center text-sm text-muted">No orders yet.</div>';
+
+      requestAnimationFrame(() => {
+        document.querySelectorAll("#sales-graph .admin-graph-bar").forEach((bar) => {
+          bar.style.height = bar.dataset.height;
+        });
+      });
+    }
+
+    function renderDashboard() {
+      const summary = getSalesSummary();
+      document.getElementById("dashboard-stats").innerHTML = [
+        adminStatCard("Total Orders", summary.totalOrders, "fa-receipt", "text-terracotta", "number", 0),
+        adminStatCard("Revenue", ADMIN_REVENUE_DISPLAY, "fa-hand-holding-dollar", "text-terracotta", "currency", 80),
+        adminStatCard("Items Sold", summary.itemsSold, "fa-shirt", "text-terracotta", "number", 160),
+        adminStatCard("Pending", summary.pending, "fa-clock", "text-amber-700", "number", 240)
+      ].join("");
+      animateAdminNumbers();
+      renderSalesGraph();
+
+      const maxQty = Math.max(1, ...summary.topProducts.map((item) => item.qty));
+      document.getElementById("dashboard-top-products").innerHTML = summary.topProducts.length
+        ? summary.topProducts.map((item, idx) => `
+          <div class="admin-card space-y-1" style="animation-delay:${idx * 70}ms">
+            <div class="flex justify-between text-xs"><span class="font-semibold truncate">${escapeHTML(item.name)}</span><span>${item.qty}</span></div>
+            <div class="h-2 rounded-full bg-ivory overflow-hidden"><div class="admin-progress-bar h-full bg-terracotta rounded-full" style="width:0%" data-width="${(item.qty / maxQty) * 100}%"></div></div>
+          </div>`).join("")
+        : '<p class="text-xs text-muted">No sales yet.</p>';
+
+      requestAnimationFrame(() => {
+        document.querySelectorAll("#dashboard-top-products .admin-progress-bar").forEach((bar) => {
+          bar.style.width = bar.dataset.width;
+        });
+      });
+
+      document.getElementById("dashboard-recent-orders").innerHTML = placedOrders.slice(0, 5).map((order, idx) => `
+        <div class="admin-card flex items-center justify-between gap-3 text-xs border-b border-charcoal/10 pb-2" style="animation-delay:${idx * 60}ms">
+          <div class="min-w-0">
+            <p class="font-mono font-bold text-terracotta truncate">${order.orderId}</p>
+            <p class="text-muted truncate">${escapeHTML(order.customer.fullName)}</p>
+          </div>
+          <p class="font-semibold shrink-0">${formatPKR(order.grandTotal)}</p>
+        </div>`).join("") || '<p class="text-xs text-muted">No orders yet.</p>';
+    }
+
+    function adminSetStatus(orderId, status) {
+      if (setOrderStatus(orderId, status)) {
+        renderAdminOrders();
+        renderDashboard();
+        showToast(`Status updated to ${status}.`);
+      }
+    }
+
+    function renderAdminOrders() {
+      const filter = document.getElementById("admin-order-filter").value;
+      const list = placedOrders.filter((order) => {
+        if (filter === "pending") return getOrderStatusIndex(order) < 5;
+        if (filter === "delivered") return getOrderStatusIndex(order) >= 5;
+        return true;
+      });
+
+      document.getElementById("admin-orders-list").innerHTML = list.length ? list.map((order, idx) => `
+        <div class="admin-card bg-sand/60 p-4 sm:p-5 rounded-2xl border border-charcoal/10 space-y-3" style="animation-delay:${idx * 60}ms">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-mono text-sm font-bold text-terracotta">${order.orderId}</p>
+              <p class="text-xs text-muted">${order.orderDate} &bull; ${escapeHTML(order.customer.city)}</p>
+              <p class="text-sm font-semibold">${formatPKR(order.grandTotal)}</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="sendCustomerWhatsApp('${order.orderId}')" class="px-3 py-2 rounded-full bg-emerald-800 text-white text-[11px] font-semibold"><i class="fa-brands fa-whatsapp mr-1"></i> Confirm to Customer</button>
+              <a href="track-order.html?id=${order.orderId}" class="px-3 py-2 rounded-full bg-charcoal text-ivory text-[11px] font-semibold">View Tracking</a>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="admin-label">Order Status</label>
+              <select onchange="adminSetStatus('${order.orderId}', this.value)" class="admin-input">
+                ${ORDER_STATUS_STEPS.slice(0, 6).map((status) => `<option value="${status}" ${order.status === status ? "selected" : ""}>${status}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="admin-label">Customer</label>
+              <p class="text-xs pt-2">${escapeHTML(order.customer.fullName)} &bull; ${escapeHTML(order.customer.phone)}</p>
+            </div>
+          </div>
+        </div>`).join("") : '<p class="text-xs text-muted">No orders match this filter.</p>';
+    }
+
+    function openAdminProductForm() {
+      document.getElementById("admin-product-form-wrap").classList.remove("hidden");
+      document.getElementById("admin-product-form-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function closeAdminProductForm() {
+      document.getElementById("admin-product-form-wrap").classList.add("hidden");
+      resetProductForm();
+    }
+
+    function resetProductForm() {
+      document.getElementById("admin-product-form").reset();
+      document.getElementById("product-featured").checked = false;
+      document.getElementById("product-new").checked = false;
+      document.getElementById("product-in-stock").checked = true;
+      document.getElementById("product-images").value = "";
+      renderProductUploads();
+      renderSizeRows();
+      renderVariantTable("colors");
+      renderVariantTable("fits");
+      renderVariantTable("editions");
+    }
+
+    function editAdminProduct(idx) {
+      const product = PRODUCTS[idx];
+      if (!product) return;
+      document.getElementById("product-id").value = product.id;
+      document.getElementById("product-name").value = product.name;
+      document.getElementById("product-category").value = product.category;
+      document.getElementById("product-sku").value = product.sku;
+      document.getElementById("product-base-price").value = product.basePrice;
+      document.getElementById("product-compare-price").value = product.comparePrice;
+      document.getElementById("product-badge").value = product.badge || "";
+      document.getElementById("product-featured").checked = Boolean(product.featured);
+      document.getElementById("product-new").checked = Boolean(product.isNew);
+      document.getElementById("product-in-stock").checked = product.inStock !== false;
+      document.getElementById("product-images").value = product.images.join("\n");
+      document.getElementById("product-description").value = product.description;
+      const info = product.productInfo || {};
+      document.getElementById("product-fabric-text").value = info.craftText || "";
+      document.getElementById("product-craft-points").value = (info.craftPoints || []).join(", ");
+      renderSizeRows(info.sizeRows);
+      renderVariantTable("colors", product.colors);
+      renderVariantTable("fits", product.fitVariants);
+      renderVariantTable("editions", product.editionVariants);
+      renderProductUploads();
+      switchAdminTab("products");
+      openAdminProductForm();
+    }
+
+    function deleteAdminProduct(idx) {
+      if (!confirm("Remove this product from the catalog?")) return;
+      const next = PRODUCTS.filter((_, i) => i !== idx);
+      saveProducts(next);
+      renderAdminProducts();
+      showToast("Product removed.");
+    }
+
+    const ADMIN_COLOR_PALETTE = ["#C2A382", "#1F1F1F", "#4A3525", "#E5DEC9", "#555B46", "#B8502B", "#2A2A2A", "#F0ECE1"];
+
+    function variantCode(label, idx) {
+      const cleaned = String(label || "").replace(/[^A-Za-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+      const words = cleaned.split(" ").filter(Boolean);
+      const code = words.length > 1 ? words.map((word) => word[0]).join("") : cleaned.slice(0, 3);
+      return (code || `V${idx + 1}`).toUpperCase().slice(0, 4);
+    }
+
+    function blankVariantRow(kind) {
+      return kind === "colors"
+        ? { name: "", hex: "", code: "" }
+        : { label: "", delta: "", code: "" };
+    }
+
+    function variantPrefix(kind) {
+      return kind === "fits" ? "fit" : "edition";
+    }
+
+    function renderVariantTable(kind, rows = []) {
+      const body = document.getElementById(`admin-${kind}-rows-body`);
+      if (!body) return;
+      const list = Array.isArray(rows) && rows.length ? rows : [blankVariantRow(kind)];
+      body.innerHTML = list.map((row, idx) => {
+        const cells = kind === "colors"
+          ? `<td class="p-2"><input data-color-name="${idx}" value="${escapeHTML(row.name || "")}" placeholder="Camel" class="admin-input !px-2 !py-1.5 !text-xs" /></td>
+             <td class="p-2"><input data-color-hex="${idx}" value="${escapeHTML(row.hex || "")}" placeholder="#C2A382" class="admin-input !px-2 !py-1.5 !text-xs" /></td>
+             <td class="p-2"><input data-color-code="${idx}" value="${escapeHTML(row.code || "")}" placeholder="CAM" class="admin-input !px-2 !py-1.5 !text-xs" /></td>`
+          : `<td class="p-2"><input data-${variantPrefix(kind)}-label="${idx}" value="${escapeHTML(row.label || "")}" placeholder="Standard Fit" class="admin-input !px-2 !py-1.5 !text-xs" /></td>
+             <td class="p-2"><input data-${variantPrefix(kind)}-delta="${idx}" type="number" value="${Number(row.delta || 0)}" placeholder="0" class="admin-input !px-2 !py-1.5 !text-xs" /></td>
+             <td class="p-2"><input data-${variantPrefix(kind)}-code="${idx}" value="${escapeHTML(row.code || "")}" placeholder="STD" class="admin-input !px-2 !py-1.5 !text-xs" /></td>`;
+        return `<tr data-variant-row="${idx}" class="border-t border-charcoal/10">${cells}<td class="p-2"><button type="button" data-variant-remove="${kind}" data-index="${idx}" class="w-8 h-8 rounded-full hover:bg-red-700 hover:text-white text-muted" aria-label="Remove row"><i class="fa-solid fa-xmark"></i></button></td></tr>`;
+      }).join("");
+    }
+
+    function getVariantRowsFromForm(kind) {
+      const body = document.getElementById(`admin-${kind}-rows-body`);
+      if (!body) return [];
+      return [...body.querySelectorAll("tr[data-variant-row]")].map((row, idx) => {
+        if (kind === "colors") {
+          return {
+            name: row.querySelector(`[data-color-name="${idx}"]`).value.trim(),
+            hex: row.querySelector(`[data-color-hex="${idx}"]`).value.trim(),
+            code: row.querySelector(`[data-color-code="${idx}"]`).value.trim()
+          };
+        }
+        const prefix = variantPrefix(kind);
+        return {
+          label: row.querySelector(`[data-${prefix}-label="${idx}"]`).value.trim(),
+          delta: row.querySelector(`[data-${prefix}-delta="${idx}"]`).value.trim(),
+          code: row.querySelector(`[data-${prefix}-code="${idx}"]`).value.trim()
+        };
+      });
+    }
+
+    function normalizeVariantRows(kind, rows) {
+      if (kind === "colors") {
+        const list = rows.filter((row) => row.name).map((row, idx) => ({
+          name: row.name,
+          hex: row.hex || ADMIN_COLOR_PALETTE[idx % ADMIN_COLOR_PALETTE.length],
+          code: row.code || variantCode(row.name, idx)
+        }));
+        return list.length ? list : [{ name: "Default", hex: ADMIN_COLOR_PALETTE[0], code: "DEF" }];
+      }
+      const list = rows.filter((row) => row.label).map((row, idx) => ({
+        label: row.label,
+        delta: Number(row.delta) || 0,
+        code: row.code || variantCode(row.label, idx)
+      }));
+      return list.length ? list : [{ label: "Standard", delta: 0, code: "STD" }];
+    }
+
+    function addVariantRow(kind) {
+      const rows = getVariantRowsFromForm(kind);
+      rows.push(blankVariantRow(kind));
+      renderVariantTable(kind, rows);
+      const body = document.getElementById(`admin-${kind}-rows-body`);
+      if (body) {
+        const input = body.querySelector("tr:last-child input");
+        if (input) input.focus();
+      }
+    }
+
+    function removeVariantRow(kind, idx) {
+      const rows = getVariantRowsFromForm(kind);
+      rows.splice(idx, 1);
+      renderVariantTable(kind, rows);
+    }
+
+    function handleAdminTableClick(event) {
+      const target = event.target;
+      if (!target || typeof target.closest !== "function") return;
+      const addVariant = target.closest("[data-add-variant]");
+      if (addVariant) {
+        addVariantRow(addVariant.dataset.addVariant);
+        return;
+      }
+      const removeVariant = target.closest("[data-variant-remove]");
+      if (removeVariant) {
+        removeVariantRow(removeVariant.dataset.variantRemove, Number(removeVariant.dataset.index));
+        return;
+      }
+      const addSize = target.closest("[data-add-size-row]");
+      if (addSize) {
+        addSizeRow();
+        return;
+      }
+      const removeSize = target.closest("[data-size-remove]");
+      if (removeSize) removeSizeRow(Number(removeSize.dataset.sizeRemove));
+    }
+
+    document.addEventListener("click", handleAdminTableClick);
+
+    function renderSizeRows(rows = []) {
+      const body = document.getElementById("admin-size-rows-body");
+      if (!body) return;
+      const list = Array.isArray(rows) && rows.length ? rows : [{ fit: "", chest: "", length: "", shoulder: "" }];
+      body.innerHTML = list.map((row, idx) => `
+        <tr data-size-row="${idx}" class="border-t border-charcoal/10">
+          <td class="p-2"><input data-size-fit="${idx}" value="${escapeHTML(row.fit || "")}" class="admin-input !px-2 !py-1.5 !text-xs" /></td>
+          <td class="p-2"><input data-size-chest="${idx}" value="${escapeHTML(row.chest || "")}" class="admin-input !px-2 !py-1.5 !text-xs" /></td>
+          <td class="p-2"><input data-size-length="${idx}" value="${escapeHTML(row.length || "")}" class="admin-input !px-2 !py-1.5 !text-xs" /></td>
+          <td class="p-2"><input data-size-shoulder="${idx}" value="${escapeHTML(row.shoulder || "")}" class="admin-input !px-2 !py-1.5 !text-xs" /></td>
+          <td class="p-2"><button type="button" data-size-remove="${idx}" class="w-8 h-8 rounded-full hover:bg-red-700 hover:text-white text-muted" aria-label="Remove size row"><i class="fa-solid fa-xmark"></i></button></td>
+        </tr>`).join("");
+    }
+
+    function getSizeRowsFromForm(keepBlank = false) {
+      const body = document.getElementById("admin-size-rows-body");
+      if (!body) return [];
+      const rows = [...body.querySelectorAll("tr[data-size-row]")].map((row, idx) => ({
+        fit: row.querySelector(`[data-size-fit="${idx}"]`).value.trim(),
+        chest: row.querySelector(`[data-size-chest="${idx}"]`).value.trim(),
+        length: row.querySelector(`[data-size-length="${idx}"]`).value.trim(),
+        shoulder: row.querySelector(`[data-size-shoulder="${idx}"]`).value.trim()
+      }));
+      return keepBlank ? rows : rows.filter((row) => row.fit || row.chest || row.length || row.shoulder);
+    }
+
+    function addSizeRow() {
+      const rows = getSizeRowsFromForm(true);
+      rows.push({ fit: "", chest: "", length: "", shoulder: "" });
+      renderSizeRows(rows);
+      const body = document.getElementById("admin-size-rows-body");
+      if (body) {
+        const lastRow = body.querySelector("tr:last-child");
+        if (lastRow) lastRow.querySelector("input").focus();
+      }
+    }
+
+    function removeSizeRow(idx) {
+      const rows = getSizeRowsFromForm();
+      rows.splice(idx, 1);
+      renderSizeRows(rows);
+    }
+
+    function parseCraftPoints(value, existing = []) {
+      const points = String(value || "").split(",").map((point) => point.trim()).filter(Boolean);
+      return points.length ? points : existing;
+    }
+
+    function renderAdminProducts() {
+      document.getElementById("admin-products-list").innerHTML = PRODUCTS.map((product, idx) => `
+        <div class="admin-card bg-sand/60 p-4 rounded-2xl border border-charcoal/10 flex flex-wrap items-center justify-between gap-3" style="animation-delay:${idx * 55}ms">
+          <div class="flex items-start gap-3 min-w-0">
+            <input type="checkbox" data-product-check="${idx}" class="admin-bulk-check mt-1 w-4 h-4 accent-terracotta shrink-0" />
+            <div class="min-w-0">
+              <p class="font-serif text-lg font-semibold truncate">${escapeHTML(product.name)} ${product.inStock === false ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-red-700 text-white text-[9px] font-bold">OUT</span>' : ""}</p>
+              <p class="text-xs text-muted">${escapeHTML(product.category)} &bull; ${formatPKR(product.basePrice)}</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="editAdminProduct(${idx})" class="px-3 py-2 rounded-full bg-charcoal text-ivory text-[11px] font-semibold">Edit</button>
+            <button onclick="deleteAdminProduct(${idx})" class="px-3 py-2 rounded-full bg-terracotta text-white text-[11px] font-semibold">Remove</button>
+          </div>
+        </div>`).join("") || '<p class="text-xs text-muted">No products yet.</p>';
+      syncBulkButtons();
+    }
+
+    function renderAdminCategories() {
+      document.getElementById("admin-categories-list").innerHTML = siteConfig.categories.map((cat, idx) => `
+        <div class="admin-card bg-sand/60 p-4 rounded-2xl border border-charcoal/10 flex flex-wrap items-center justify-between gap-3" style="animation-delay:${idx * 55}ms">
+          <div class="flex items-start gap-3 min-w-0">
+            <input type="checkbox" data-category-check="${idx}" class="admin-bulk-check mt-1 w-4 h-4 accent-terracotta shrink-0" />
+            <div class="min-w-0">
+              <p class="font-serif text-lg font-semibold">${escapeHTML(cat.name)}</p>
+              <p class="text-xs text-muted truncate">${escapeHTML(cat.label)}</p>
+            </div>
+          </div>
+          <button onclick="removeAdminCategory(${idx})" class="px-3 py-2 rounded-full bg-terracotta text-white text-[11px] font-semibold">Remove</button>
+        </div>`).join("") || '<p class="text-xs text-muted">No categories yet.</p>';
+      syncBulkButtons();
+    }
+
+    function removeAdminCategory(idx) {
+      const next = JSON.parse(JSON.stringify(siteConfig));
+      next.categories.splice(idx, 1);
+      saveSiteConfig(next);
+      renderAdminCategories();
+      renderAdminSections();
+      showToast("Category removed.");
+    }
+
+    function renderAdminSections() {
+      const labels = {
+        banner: "Top Banner", hero: "Hero Slider", philosophy: "Philosophy Strip", categories: "Shop by Category",
+        featured: "Featured Products", newArrivals: "New Arrivals", editorial: "Editorial Banner",
+        catalog: "All Products", newsletter: "Newsletter", footer: "Footer"
+      };
+      document.getElementById("admin-sections-list").innerHTML = Object.keys(labels).map((key, idx) => `
+        <label class="admin-card bg-sand/60 p-4 rounded-2xl border border-charcoal/10 flex items-center justify-between gap-3 cursor-pointer" style="animation-delay:${idx * 35}ms">
+          <span class="text-sm font-semibold">${labels[key]}</span>
+          <input type="checkbox" data-section-key="${key}" class="admin-section-toggle w-5 h-5 accent-terracotta" ${siteConfig.sections[key] !== false ? "checked" : ""} />
+        </label>`).join("");
+    }
+
+    function getBulkSelection(itemSelector, datasetKey) {
+      return Array.from(document.querySelectorAll(`${itemSelector}:checked`))
+        .map((checkbox) => Number(checkbox.dataset[datasetKey]))
+        .sort((a, b) => b - a);
+    }
+
+    function syncBulkButtons() {
+      const deleteGroups = [
+        ["admin-products-delete-selected-btn", "[data-product-check]"],
+        ["admin-categories-delete-selected-btn", "[data-category-check]"],
+        ["admin-slides-delete-selected-btn", "[data-slide-check]"]
+      ];
+      deleteGroups.forEach(([buttonId, itemSelector]) => {
+        const button = document.getElementById(buttonId);
+        if (button) button.disabled = !document.querySelector(`${itemSelector}:checked`);
+      });
+
+      const selectGroups = [
+        ["admin-products-select-all", "[data-product-check]"],
+        ["admin-categories-select-all", "[data-category-check]"],
+        ["admin-slides-select-all", "[data-slide-check]"]
+      ];
+      selectGroups.forEach(([selectAllId, itemSelector]) => {
+        const selectAll = document.getElementById(selectAllId);
+        const checkboxes = Array.from(document.querySelectorAll(itemSelector));
+        if (selectAll) selectAll.checked = checkboxes.length > 0 && checkboxes.every((checkbox) => checkbox.checked);
+      });
+    }
+
+    function bindBulkControls(buttonId, selectAllId, itemSelector, listId, datasetKey, noun, applyDelete) {
+      const button = document.getElementById(buttonId);
+      const selectAll = document.getElementById(selectAllId);
+      const list = document.getElementById(listId);
+      if (!button || !selectAll || !list) return;
+
+      button.addEventListener("click", () => {
+        const indices = getBulkSelection(itemSelector, datasetKey);
+        if (!indices.length) {
+          showToast(`Select ${noun} first.`);
+          return;
+        }
+        if (!confirm(`Delete ${indices.length} selected ${noun}?`)) return;
+        applyDelete(indices);
+      });
+
+      selectAll.addEventListener("change", () => {
+        document.querySelectorAll(itemSelector).forEach((checkbox) => { checkbox.checked = selectAll.checked; });
+        syncBulkButtons();
+      });
+
+      list.addEventListener("change", (event) => {
+        if (event.target.matches(itemSelector)) syncBulkButtons();
+      });
+    }
+
+    function setupBulkDeleteControls() {
+      bindBulkControls(
+        "admin-products-delete-selected-btn",
+        "admin-products-select-all",
+        "[data-product-check]",
+        "admin-products-list",
+        "productCheck",
+        "products",
+        (indices) => {
+          saveProducts(PRODUCTS.filter((_, idx) => !indices.includes(idx)));
+          renderAdminProducts();
+          renderDashboard();
+          showToast(`${indices.length} products deleted.`);
+        }
+      );
+
+      bindBulkControls(
+        "admin-categories-delete-selected-btn",
+        "admin-categories-select-all",
+        "[data-category-check]",
+        "admin-categories-list",
+        "categoryCheck",
+        "categories",
+        (indices) => {
+          const next = JSON.parse(JSON.stringify(siteConfig));
+          indices.forEach((idx) => next.categories.splice(idx, 1));
+          saveSiteConfig(next);
+          renderAdminCategories();
+          renderAdminSections();
+          showToast(`${indices.length} categories deleted.`);
+        }
+      );
+
+      bindBulkControls(
+        "admin-slides-delete-selected-btn",
+        "admin-slides-select-all",
+        "[data-slide-check]",
+        "admin-sliders-list",
+        "slideCheck",
+        "slides",
+        (indices) => {
+          const next = JSON.parse(JSON.stringify(siteConfig));
+          indices.forEach((idx) => next.slides.splice(idx, 1));
+          saveSiteConfig(next);
+          renderSliderEditor();
+          showToast(`${indices.length} slides deleted.`);
+        }
+      );
+    }
+
+    function renderFooterEditor() {
+      document.getElementById("admin-footer-columns").innerHTML = siteConfig.footerColumns.map((column, colIdx) => `
+        <div class="admin-card admin-footer-column bg-sand/60 p-5 rounded-2xl border border-charcoal/10 space-y-4" data-column-index="${colIdx}" style="animation-delay:${colIdx * 80}ms">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <input data-column-field="enabled" type="checkbox" class="w-5 h-5 accent-terracotta" ${column.enabled !== false ? "checked" : ""} />
+              <h3 class="font-serif text-lg font-semibold"><i class="fa-solid fa-columns mr-2 text-terracotta"></i> Column ${colIdx + 1}</h3>
+            </div>
+            <button type="button" onclick="removeAdminFooterColumn(${colIdx})" class="px-3 py-2 rounded-full bg-terracotta text-white text-[11px] font-semibold">Remove Column</button>
+          </div>
+          <div><label class="admin-label">Column Title</label><input data-column-field="title" value="${escapeHTML(column.title || "")}" class="admin-input" /></div>
+          <div class="space-y-3">
+            ${(column.links || []).map((link, linkIdx) => `
+              <div class="admin-footer-link grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 items-end" data-link-index="${linkIdx}">
+                <div><label class="admin-label">Link Label</label><input data-link-field="label" value="${escapeHTML(link.label || "")}" class="admin-input" /></div>
+                <div><label class="admin-label">Link Target</label><input data-link-field="href" value="${escapeHTML(link.href || "")}" class="admin-input" /></div>
+                <button type="button" onclick="removeAdminFooterLink(${colIdx}, ${linkIdx})" class="px-3 py-2.5 rounded-full bg-terracotta text-white text-[11px] font-semibold">Remove</button>
+              </div>`).join("")}
+          </div>
+          <button type="button" onclick="addAdminFooterLink(${colIdx})" class="px-4 py-2 rounded-full bg-ivory text-charcoal text-[11px] font-semibold"><i class="fa-solid fa-plus mr-1"></i> Add Link</button>
+        </div>`).join("") || '<p class="text-xs text-muted">No footer columns yet. Add one to start.</p>';
+    }
+
+    function addAdminFooterColumn() {
+      const next = JSON.parse(JSON.stringify(siteConfig));
+      next.footerColumns.push({ title: "New Column", enabled: true, links: [{ label: "New Link", href: "#home" }] });
+      saveSiteConfig(next);
+      renderFooterEditor();
+      showToast("Footer column added.");
+    }
+
+    function removeAdminFooterColumn(colIdx) {
+      const next = JSON.parse(JSON.stringify(siteConfig));
+      next.footerColumns.splice(colIdx, 1);
+      saveSiteConfig(next);
+      renderFooterEditor();
+      showToast("Footer column removed.");
+    }
+
+    function addAdminFooterLink(colIdx) {
+      const next = JSON.parse(JSON.stringify(siteConfig));
+      next.footerColumns[colIdx].links.push({ label: "New Link", href: "#home" });
+      saveSiteConfig(next);
+      renderFooterEditor();
+      showToast("Link added.");
+    }
+
+    function removeAdminFooterLink(colIdx, linkIdx) {
+      const next = JSON.parse(JSON.stringify(siteConfig));
+      next.footerColumns[colIdx].links.splice(linkIdx, 1);
+      saveSiteConfig(next);
+      renderFooterEditor();
+      showToast("Link removed.");
+    }
+
+    function saveAdminFooter() {
+      const columns = [...document.querySelectorAll(".admin-footer-column")].map((card) => ({
+        enabled: card.querySelector('[data-column-field="enabled"]').checked,
+        title: card.querySelector('[data-column-field="title"]').value.trim(),
+        links: [...card.querySelectorAll(".admin-footer-link")].map((row) => ({
+          label: row.querySelector('[data-link-field="label"]').value.trim(),
+          href: row.querySelector('[data-link-field="href"]').value.trim()
+        }))
+      }));
+      const next = JSON.parse(JSON.stringify(siteConfig));
+      next.footerColumns = columns;
+      next.footerDescription = document.getElementById("admin-footer-description").value;
+      next.footerCopyright = document.getElementById("admin-footer-copyright").value;
+      saveSiteConfig(next);
+      showToast("Footer saved.");
+    }
+
+    function getAdminDeliveryMode() {
+      const selected = document.querySelector('input[name="admin-delivery-mode"]:checked');
+      return selected && selected.value === "free" ? "free" : "charge";
+    }
+
+    function syncDeliveryModeFields() {
+      const fields = document.getElementById("admin-delivery-charge-fields");
+      if (fields) fields.classList.toggle("hidden", getAdminDeliveryMode() === "free");
+    }
+
+    function loadConfigForms() {
+      document.getElementById("admin-footer-description").value = siteConfig.footerDescription;
+      document.getElementById("admin-footer-copyright").value = siteConfig.footerCopyright;
+      document.getElementById("admin-brand-name").value = siteConfig.brandName;
+      document.getElementById("admin-brand-sub").value = siteConfig.brandSub;
+      document.getElementById("admin-top-banner").value = siteConfig.topBanner;
+      const philosophyItems = Array.isArray(siteConfig.philosophy) ? siteConfig.philosophy : getDefaultSiteConfig().philosophy;
+      for (let i = 1; i <= 3; i += 1) {
+        const item = philosophyItems[i - 1] || {};
+        document.getElementById(`admin-philosophy-title-${i}`).value = item.title || "";
+        document.getElementById(`admin-philosophy-text-${i}`).value = item.text || "";
+        document.getElementById(`admin-philosophy-icon-${i}`).value = item.icon || "";
+      }
+      const productInfo = getProductInfoSettings();
+      for (let i = 1; i <= 3; i += 1) {
+        const point = productInfo.craftPoints[i - 1] || {};
+        const row = productInfo.sizeRows[i - 1] || {};
+        document.getElementById(`admin-craft-point-${i}`).value = typeof point === "string" ? point : "";
+        document.getElementById(`admin-size-fit-${i}`).value = row.fit || "";
+        document.getElementById(`admin-size-chest-${i}`).value = row.chest || "";
+        document.getElementById(`admin-size-length-${i}`).value = row.length || "";
+        document.getElementById(`admin-size-shoulder-${i}`).value = row.shoulder || "";
+      }
+      document.getElementById("admin-cod-text").value = productInfo.codText;
+      document.getElementById("admin-exchange-text").value = productInfo.exchangeText;
+      const delivery = getDeliverySettings();
+      const modeRadio = document.getElementById(`admin-delivery-mode-${delivery.mode}`);
+      if (modeRadio) modeRadio.checked = true;
+      document.getElementById("admin-delivery-charge").value = delivery.charge;
+      document.getElementById("admin-free-threshold").value = delivery.freeThreshold;
+      syncDeliveryModeFields();
+      document.getElementById("admin-favicon").value = siteConfig.favicon;
+      setSinglePreview("admin-favicon-preview", siteConfig.favicon, "Favicon image", "removeFaviconImage()");
+      document.getElementById("admin-whatsapp").value = siteConfig.whatsappBusiness || "";
+    }
+
+    function renderAllAdmin() {
+      renderDashboard();
+      renderAdminOrders();
+      renderAdminProducts();
+      renderAdminCategories();
+      renderAdminSections();
+      renderSliderEditor();
+      renderFooterEditor();
+      loadConfigForms();
+      resetProductForm();
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      await storeReady;
+      setupBulkDeleteControls();
+      document.querySelectorAll('input[name="admin-delivery-mode"]').forEach((radio) => {
+        radio.addEventListener("change", syncDeliveryModeFields);
+      });
+      if (!storeHydrated) onStoreUpdated(() => { if (adminUnlocked) renderAllAdmin(); });
+
+      document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = document.getElementById("admin-password-input").value;
+        if (await verifyAdminPassword(input)) {
+          document.getElementById("admin-password-input").value = "";
+          unlockAdmin();
+        } else {
+          showToast("Incorrect password.");
+        }
+      });
+
+      document.getElementById("admin-logout-btn").addEventListener("click", lockAdmin);
+
+      document.querySelectorAll(".admin-tab").forEach((btn) => {
+        btn.addEventListener("click", () => switchAdminTab(btn.dataset.tab));
+      });
+
+      document.getElementById("admin-order-filter").addEventListener("change", renderAdminOrders);
+
+      document.getElementById("admin-product-add-btn").addEventListener("click", () => {
+        resetProductForm();
+        openAdminProductForm();
+      });
+
+      document.getElementById("admin-product-close-btn").addEventListener("click", closeAdminProductForm);
+      document.getElementById("product-image-add-btn").addEventListener("click", () => document.getElementById("product-image-upload").click());
+      document.getElementById("product-image-upload").addEventListener("change", (e) => handleProductImageUpload(e.target));
+      document.getElementById("admin-product-reset-btn").addEventListener("click", resetProductForm);
+
+      document.getElementById("admin-product-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const editingId = Number(document.getElementById("product-id").value);
+        const existingProduct = PRODUCTS.find((item) => item.id === editingId);
+        const colors = normalizeVariantRows("colors", getVariantRowsFromForm("colors"));
+        const fits = normalizeVariantRows("fits", getVariantRowsFromForm("fits"));
+        const editions = normalizeVariantRows("editions", getVariantRowsFromForm("editions"));
+        const existingInfo = existingProduct ? (existingProduct.productInfo || {}) : {};
+        const productInfo = {
+          craftText: document.getElementById("product-fabric-text").value.trim(),
+          craftPoints: parseCraftPoints(document.getElementById("product-craft-points").value, existingInfo.craftPoints || []),
+          sizeRows: getSizeRowsFromForm(),
+          codText: existingInfo.codText || "",
+          exchangeText: existingInfo.exchangeText || ""
+        };
+        const images = document.getElementById("product-images").value.split("\n").map((url) => url.trim()).filter(Boolean);
+        if (!images.length) {
+          showToast("Upload at least one product image.");
+          return;
+        }
+
+        const product = {
+          id: editingId,
+          name: document.getElementById("product-name").value.trim(),
+          category: document.getElementById("product-category").value.trim(),
+          sku: document.getElementById("product-sku").value.trim(),
+          basePrice: Number(document.getElementById("product-base-price").value),
+          comparePrice: Number(document.getElementById("product-compare-price").value),
+          badge: document.getElementById("product-badge").value.trim(),
+          featured: document.getElementById("product-featured").checked,
+          isNew: document.getElementById("product-new").checked,
+          inStock: document.getElementById("product-in-stock").checked,
+          images,
+          description: document.getElementById("product-description").value.trim(),
+          productInfo,
+          colors,
+          fitVariants: fits,
+          editionVariants: editions
+        };
+
+        const existingIdx = PRODUCTS.findIndex((item) => item.id === product.id);
+        const next = [...PRODUCTS];
+        if (existingIdx >= 0) next[existingIdx] = product;
+        else next.push(product);
+        saveProducts(next);
+        closeAdminProductForm();
+        renderAdminProducts();
+        showToast(existingIdx >= 0 ? "Product updated." : "Product added.");
+      });
+
+      document.getElementById("category-image-add-btn").addEventListener("click", () => document.getElementById("category-image-upload").click());
+      document.getElementById("category-image-upload").addEventListener("change", (e) => handleCategoryImageUpload(e.target));
+
+      document.getElementById("admin-category-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const image = document.getElementById("category-image").value.trim();
+        if (!image) {
+          showToast("Upload a category image.");
+          return;
+        }
+        const next = JSON.parse(JSON.stringify(siteConfig));
+        next.categories.push({
+          name: document.getElementById("category-name").value.trim(),
+          label: document.getElementById("category-label").value.trim(),
+          image
+        });
+        saveSiteConfig(next);
+        e.target.reset();
+        removeCategoryImage();
+        renderAdminCategories();
+        renderAdminSections();
+        showToast("Category added.");
+      });
+
+      document.getElementById("admin-sections-list").addEventListener("change", (e) => {
+        if (!e.target.dataset.sectionKey) return;
+        const next = JSON.parse(JSON.stringify(siteConfig));
+        next.sections[e.target.dataset.sectionKey] = e.target.checked;
+        saveSiteConfig(next);
+        showToast("Section setting saved.");
+      });
+
+      document.getElementById("admin-footer-column-add-btn").addEventListener("click", addAdminFooterColumn);
+      document.getElementById("admin-footer-save-btn").addEventListener("click", saveAdminFooter);
+
+      document.getElementById("admin-favicon-add-btn").addEventListener("click", () => document.getElementById("admin-favicon-upload").click());
+      document.getElementById("admin-favicon-upload").addEventListener("change", (e) => handleFaviconUpload(e.target));
+
+      document.getElementById("admin-general-save-btn").addEventListener("click", async () => {
+        const newPassword = document.getElementById("admin-new-password").value;
+        if (newPassword) {
+          const oldPassword = document.getElementById("admin-old-password").value;
+          if (!(await verifyAdminPassword(oldPassword))) {
+            showToast("Current password is incorrect.");
+            return;
+          }
+          await setAdminPassword(newPassword);
+          document.getElementById("admin-old-password").value = "";
+          document.getElementById("admin-new-password").value = "";
+        }
+
+        const next = JSON.parse(JSON.stringify(siteConfig));
+        next.brandName = document.getElementById("admin-brand-name").value;
+        next.brandSub = document.getElementById("admin-brand-sub").value;
+        next.topBanner = document.getElementById("admin-top-banner").value;
+        next.philosophy = [1, 2, 3].map((i) => ({
+          title: document.getElementById(`admin-philosophy-title-${i}`).value.trim(),
+          text: document.getElementById(`admin-philosophy-text-${i}`).value.trim(),
+          icon: document.getElementById(`admin-philosophy-icon-${i}`).value.trim().replace(/^fa-solid\s+/, "")
+        }));
+        const val = (id) => document.getElementById(id).value.trim();
+        next.productInfo = {
+          craftPoints: [1, 2, 3].map((i) => val(`admin-craft-point-${i}`)).filter(Boolean),
+          sizeRows: [1, 2, 3].map((i) => ({
+            fit: val(`admin-size-fit-${i}`),
+            chest: val(`admin-size-chest-${i}`),
+            length: val(`admin-size-length-${i}`),
+            shoulder: val(`admin-size-shoulder-${i}`)
+          })).filter((row) => row.fit || row.chest || row.length || row.shoulder),
+          codText: val("admin-cod-text"),
+          exchangeText: val("admin-exchange-text")
+        };
+        next.delivery = {
+          mode: getAdminDeliveryMode(),
+          charge: Math.max(0, Number(document.getElementById("admin-delivery-charge").value) || 0),
+          freeThreshold: Math.max(0, Number(document.getElementById("admin-free-threshold").value) || 0)
+        };
+        next.favicon = document.getElementById("admin-favicon").value;
+        next.whatsappBusiness = document.getElementById("admin-whatsapp").value;
+        saveSiteConfig(next);
+        showToast(newPassword ? "Settings and password saved." : "Settings saved.");
+      });
+
+      document.getElementById("admin-export-btn").addEventListener("click", () => {
+        const data = JSON.stringify(getStoreStateSnapshot(), null, 2);
+        const blob = new Blob([data], { type: "application/json" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "lefties-admin-backup.json";
+        link.click();
+        URL.revokeObjectURL(link.href);
+      });
+
+      document.getElementById("admin-import-btn").addEventListener("click", () => {
+        document.getElementById("admin-import-file").click();
+      });
+
+      document.getElementById("admin-import-file").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const data = JSON.parse(reader.result);
+            await applyStoreStateSnapshot(data);
+            location.reload();
+          } catch (err) {
+            showToast("Invalid backup file.");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("admin-clear-demo-data-btn").addEventListener("click", () => {
+        if (!confirm("Delete all demo products and categories from Supabase? This cannot be undone.")) return;
+        PRODUCTS = [];
+        const next = JSON.parse(JSON.stringify(siteConfig));
+        next.categories = [];
+        saveSiteConfig(next);
+        renderAllAdmin();
+        showToast("Demo products and categories deleted.");
+      });
+
+      document.getElementById("admin-reset-site-btn").addEventListener("click", () => {
+        if (!confirm("Reset site settings and products to defaults?")) return;
+        resetSiteConfig();
+        resetProducts();
+        renderAllAdmin();
+        showToast("Site settings and products reset.");
+      });
+    });

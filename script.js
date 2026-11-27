@@ -401,23 +401,19 @@
     }
 
     async function hydrateStore() {
-      setPreloaderStatus("Loading saved store...");
       const cached = await loadStoreStateCache();
       if (cached && Object.keys(cached).length) {
         await applyStoreData(cached);
         notifyStoreUpdateCallbacks(false);
       }
 
-      setPreloaderStatus("Connecting to database...");
       const remote = await loadStoreStateFromSupabase();
       if (remote) {
-        setPreloaderStatus("Loading latest products...");
         await applyStoreData(remote);
         await saveStoreStateCache({ ...getStoreStateSnapshot(), adminPasswordHash });
       } else if (!adminPasswordHash) {
         adminPasswordHash = await hashAdminPassword(DEFAULT_ADMIN_PASSWORD);
       }
-      setPreloaderStatus("Opening store...");
     }
 
 
@@ -766,15 +762,9 @@
         <div class="site-preloader-card">
           <div class="site-preloader-ring"></div>
           <div class="site-preloader-title">Lefties</div>
-          <div class="site-preloader-status" id="site-preloader-status">Loading database...</div>
         </div>
       `;
       (document.body || document.documentElement).appendChild(preloader);
-    }
-
-    function setPreloaderStatus(message) {
-      const status = document.getElementById("site-preloader-status");
-      if (status) status.textContent = message;
     }
 
     function hidePreloader() {

@@ -953,8 +953,8 @@
       align-items: center;
       justify-content: center;
       padding: 2rem;
-      background: #0F1A18;
-      color: #FAF9F6;
+      background: #FAF9F6;
+      color: #0F1A18;
       font-family: 'Inter', Arial, sans-serif;
       opacity: 1;
       visibility: visible;
@@ -978,7 +978,7 @@
     .site-preloader-ring {
       width: 3.5rem;
       height: 3.5rem;
-      border: 2px solid rgba(250, 249, 246, 0.18);
+      border: 2px solid rgba(15, 26, 24, 0.16);
       border-top-color: #C85A32;
       border-radius: 50%;
       animation: site-preloader-spin 0.85s linear infinite;
@@ -989,13 +989,6 @@
       font-weight: 700;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-    }
-
-    .site-preloader-status {
-      min-height: 1rem;
-      color: rgba(250, 249, 246, 0.62);
-      font-size: 0.78rem;
-      letter-spacing: 0.05em;
     }
 
     @keyframes site-preloader-spin {

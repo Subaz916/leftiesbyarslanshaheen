@@ -1,5 +1,3 @@
-    const ADMIN_REVENUE_DISPLAY = 308000;
-
     async function imageFileToURL(file, maxSize = 1400, outputType = "image/jpeg", quality = 0.8) {
       if (!file || !file.type.startsWith("image/")) {
         showToast("Choose an image file.");
@@ -202,7 +200,7 @@
       const summary = getSalesSummary();
       document.getElementById("dashboard-stats").innerHTML = [
         adminStatCard("Total Orders", summary.totalOrders, "fa-receipt", "text-terracotta", "number", 0),
-        adminStatCard("Revenue", ADMIN_REVENUE_DISPLAY, "fa-hand-holding-dollar", "text-terracotta", "currency", 80),
+        adminStatCard("Revenue", summary.revenue, "fa-hand-holding-dollar", "text-terracotta", "currency", 80),
         adminStatCard("Items Sold", summary.itemsSold, "fa-shirt", "text-terracotta", "number", 160),
         adminStatCard("Pending", summary.pending, "fa-clock", "text-amber-700", "number", 240)
       ].join("");

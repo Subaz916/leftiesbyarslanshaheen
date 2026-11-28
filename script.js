@@ -429,7 +429,10 @@
     }
 
     function getBulkInquiryItemSummary(inquiry) {
-      return (inquiry.items || []).map((item) => `${item.name}${item.age ? " (Age " + item.age + ")" : ""} × ${item.qty}`).join(", ");
+      return (inquiry.items || []).map((item) => {
+        const size = item.size || item.age;
+        return `${item.name}${size ? " (" + size + ")" : ""} × ${item.qty}`;
+      }).join(", ");
     }
 
     function getStoreStateSnapshot() {

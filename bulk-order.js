@@ -18,30 +18,80 @@
       });
     }
 
+    function getBulkGroups(category) {
+      if (category === "Kids Collections") {
+        return Array.from({ length: 12 }, (_, index) => {
+          const number = index + 1;
+          return { label: `Age ${number} ${number === 1 ? "Year" : "Years"}`, value: `${number} ${number === 1 ? "Year" : "Years"}` };
+        });
+      }
+      if (category === "Men Collections") {
+        return [
+          { label: "MXL", value: "MXL" },
+          { label: "DXL", value: "DXL" }
+        ];
+      }
+      return [{ label: "Standard", value: "Standard" }];
+    }
+
+    function getSelectedBulkCollections() {
+      const checked = [...document.querySelectorAll("[data-bulk-collection]")]
+        .filter((input) => input.checked)
+        .map((input) => input.dataset.bulkCollection);
+      if (checked.length) return checked;
+      const first = document.querySelector("[data-bulk-collection]");
+      return first ? [first.dataset.bulkCollection] : [];
+    }
+
+    function renderBulkCollectionOptions() {
+      const host = document.getElementById("bulk-collection-filter");
+      if (!host) return;
+      const previous = new Set(getSelectedBulkCollections());
+      const categories = [...new Set(PRODUCTS.map((product) => product.category).filter(Boolean))];
+      const selected = previous.size ? previous : new Set(categories.includes("Kids Collections") ? ["Kids Collections"] : categories.slice(0, 1));
+      host.innerHTML = categories.map((category) => `
+        <label class="flex items-center gap-2 px-3 py-2 rounded-full border border-charcoal/15 bg-ivory text-xs font-semibold cursor-pointer hover:border-terracotta transition">
+          <input type="checkbox" data-bulk-collection="${escapeHTML(category)}" class="w-4 h-4 accent-terracotta" ${selected.has(category) ? "checked" : ""} />
+          <span>${escapeHTML(category)}</span>
+        </label>`).join("");
+    }
+
     function renderBulkProducts() {
       const host = document.getElementById("bulk-product-list");
-      if (!host) return;
-      const ages = Array.from({ length: 12 }, (_, index) => index + 1);
-      host.innerHTML = ages.map((age) => {
-        const ageLabel = `${age} ${age === 1 ? "Year" : "Years"}`;
-        const products = PRODUCTS.map((product, idx) => {
-          const image = product.images && product.images[0] ? product.images[0] : "";
+      const filter = document.getElementById("bulk-collection-filter");
+      if (!host || !filter) return;
+      const collections = getSelectedBulkCollections();
+      const hint = document.getElementById("bulk-size-hint");
+      if (hint) {
+        const labels = [];
+        if (collections.includes("Kids Collections")) labels.push("Kids: ages 1 to 12 years");
+        if (collections.includes("Men Collections")) labels.push("Men: MXL and DXL");
+        hint.textContent = labels.length ? `Choose quantities separately (${labels.join("; ")}).` : "Choose quantities for selected collections.";
+      }
+      const indexedProducts = PRODUCTS.map((product, index) => ({ product, index }));
+      host.innerHTML = collections.map((category) => {
+        const groups = getBulkGroups(category);
+        const categoryProducts = indexedProducts.filter((item) => item.product.category === category);
+        return groups.map((group, groupIndex) => {
+          const products = categoryProducts.map(({ product, index }) => {
+            const image = product.images && product.images[0] ? product.images[0] : "";
+            return `
+              <label class="flex items-start gap-2 p-2 rounded-xl border border-charcoal/10 bg-ivory cursor-pointer hover:border-terracotta transition">
+                <input type="checkbox" data-bulk-check data-product-index="${index}" data-size="${escapeHTML(group.value)}" class="mt-1 w-4 h-4 accent-terracotta shrink-0" />
+                ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" class="w-10 h-12 rounded-lg object-cover bg-sand shrink-0" />` : ""}
+                <span class="min-w-0 flex-1">
+                  <span class="block text-xs font-semibold truncate">${escapeHTML(product.name)}</span>
+                  <span class="block text-[11px] text-muted mt-0.5">${escapeHTML(product.category)}</span>
+                  <input type="number" min="1" value="1" data-bulk-qty data-product-index="${index}" data-size="${escapeHTML(group.value)}" class="mt-2 w-20 px-2 py-1 text-xs rounded-lg border border-charcoal/20 bg-sand" />
+                </span>
+              </label>`;
+          }).join("") || '<p class="text-xs text-muted">No products available yet.</p>';
           return `
-            <label class="flex items-start gap-2 p-2 rounded-xl border border-charcoal/10 bg-ivory cursor-pointer hover:border-terracotta transition">
-              <input type="checkbox" data-bulk-check data-product-index="${idx}" data-age="${age}" class="mt-1 w-4 h-4 accent-terracotta shrink-0" />
-              ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" class="w-10 h-12 rounded-lg object-cover bg-sand shrink-0" />` : ""}
-              <span class="min-w-0 flex-1">
-                <span class="block text-xs font-semibold truncate">${escapeHTML(product.name)}</span>
-                <span class="block text-[11px] text-muted mt-0.5">${escapeHTML(product.category)}</span>
-                <input type="number" min="1" value="1" data-bulk-qty data-product-index="${idx}" data-age="${age}" class="mt-2 w-20 px-2 py-1 text-xs rounded-lg border border-charcoal/20 bg-sand" />
-              </span>
-            </label>`;
-        }).join("") || '<p class="text-xs text-muted">No products available yet.</p>';
-        return `
-          <details class="rounded-2xl border border-charcoal/10 bg-sand/40" ${age === 1 ? "open" : ""}>
-            <summary class="cursor-pointer px-4 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-charcoal">Age ${ageLabel}</summary>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 border-t border-charcoal/10">${products}</div>
-          </details>`;
+            <details class="rounded-2xl border border-charcoal/10 bg-sand/40" ${groupIndex === 0 ? "open" : ""}>
+              <summary class="cursor-pointer px-4 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-charcoal">${escapeHTML(category)} — ${escapeHTML(group.label)}</summary>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 border-t border-charcoal/10">${products}</div>
+            </details>`;
+        }).join("");
       }).join("");
       updateBulkSummary();
     }
@@ -50,16 +100,16 @@
       return [...document.querySelectorAll("[data-bulk-check]")].map((check) => {
         if (!check.checked) return null;
         const index = Number(check.dataset.productIndex);
-        const ageNumber = Number(check.dataset.age);
+        const sizeLabel = check.dataset.size;
         const product = PRODUCTS[index];
-        const qtyInput = document.querySelector(`[data-bulk-qty][data-product-index="${index}"][data-age="${ageNumber}"]`);
+        const qtyInput = document.querySelector(`[data-bulk-qty][data-product-index="${index}"][data-size="${sizeLabel}"]`);
         if (!product || !qtyInput) return null;
         const qty = Math.max(1, Number(qtyInput.value) || 1);
         return {
           id: product.id,
           name: product.name,
           sku: product.sku,
-          age: `${ageNumber} ${ageNumber === 1 ? "Year" : "Years"}`,
+          size: sizeLabel,
           qty
         };
       }).filter(Boolean);
@@ -156,8 +206,13 @@
       productList.addEventListener("input", updateBulkSummary);
       document.getElementById("bulk-business-type").addEventListener("change", updateBulkBusinessFields);
       document.getElementById("bulk-receive-type").addEventListener("change", updateBulkReceiveFields);
+      document.getElementById("bulk-collection-filter").addEventListener("change", renderBulkProducts);
       updateBulkBusinessFields();
       updateBulkReceiveFields();
+      renderBulkCollectionOptions();
       renderBulkProducts();
-      onStoreUpdated(() => renderBulkProducts());
+      onStoreUpdated(() => {
+        renderBulkCollectionOptions();
+        renderBulkProducts();
+      });
     });

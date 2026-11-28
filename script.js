@@ -113,10 +113,43 @@
     // 2. PRODUCT CATALOG DATA WITH VARIANTS & MULTI-ANGLE GALLERIES (PKR)
     // =========================================================================
     const DEFAULT_PRODUCTS = [];
+    const DEFAULT_AGE_VARIANTS = [
+      { label: "1-2 Years", delta: 0, code: "1-2Y" },
+      { label: "3-4 Years", delta: 0, code: "3-4Y" },
+      { label: "5-6 Years", delta: 0, code: "5-6Y" },
+      { label: "7-8 Years", delta: 0, code: "7-8Y" },
+      { label: "9-10 Years", delta: 0, code: "9-10Y" }
+    ];
+
+    function normalizeProductVariants(product) {
+      const normalized = { ...product, inStock: product.inStock !== false };
+      if (Array.isArray(product.ageVariants) && product.ageVariants.length) return normalized;
+      if (Array.isArray(product.fitVariants) && product.fitVariants.length) {
+        normalized.ageVariants = product.fitVariants.map((variant) => ({
+          label: variant.label || "Age",
+          delta: Number(variant.delta) || 0,
+          code: variant.code || variantCodeFallback(variant.label)
+        }));
+      } else {
+        normalized.ageVariants = JSON.parse(JSON.stringify(DEFAULT_AGE_VARIANTS));
+      }
+      return normalized;
+    }
+
+    function variantCodeFallback(label) {
+      return String(label || "AGE").replace(/[^A-Za-z0-9]/g, "").slice(0, 4).toUpperCase() || "AGE";
+    }
+
+    function getCartVariantLabel(item) {
+      if (!item) return "";
+      if (item.ageLabel) return item.ageLabel;
+      return [item.color, item.fitLabel, item.editionLabel].filter(Boolean).join(" / ");
+    }
 
     function defaultProducts() {
       return JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
     }
+
 
     let PRODUCTS = defaultProducts();
 
@@ -391,7 +424,7 @@
     }
 
     async function applyStoreData(data) {
-      if (Array.isArray(data.products)) PRODUCTS = data.products.map((product) => ({ ...product, inStock: product.inStock !== false }));
+      if (Array.isArray(data.products)) PRODUCTS = data.products.map(normalizeProductVariants);
       if (data.siteConfig) siteConfig = mergeSiteConfig(data.siteConfig);
       if (Array.isArray(data.cart)) cart = data.cart;
       if (Array.isArray(data.placedOrders)) placedOrders = data.placedOrders;
@@ -418,7 +451,8 @@
 
 
     async function applyStoreStateSnapshot(data) {
-      if (Array.isArray(data.products)) PRODUCTS = data.products;
+      if (Array.isArray(data.products)) PRODUCTS = data.products.map(normalizeProductVariants);
+
       if (data.siteConfig) siteConfig = mergeSiteConfig(data.siteConfig);
       if (Array.isArray(data.cart)) cart = data.cart;
       if (Array.isArray(data.placedOrders)) placedOrders = data.placedOrders;
@@ -580,7 +614,8 @@
 
       (order.items || []).forEach((item, idx) => {
         lines.push((idx + 1) + ". " + item.name);
-        lines.push("   Variant: " + item.color + " / " + item.fitLabel + " / " + item.editionLabel);
+        lines.push("   Age: " + getCartVariantLabel(item));
+
         lines.push("   Quantity: " + item.qty);
         lines.push("   Unit Price: " + formatPKR(item.unitPrice));
         lines.push("   Line Total: " + formatPKR(item.unitPrice * item.qty));
@@ -738,7 +773,8 @@
           <tr>
             <td class="py-3 pr-2">
               <p class="font-semibold text-charcoal">${escapeHTML(item.name)}</p>
-              <p class="text-[11px] text-muted">${escapeHTML(item.color)} &bull; ${escapeHTML(item.fitLabel)} &bull; ${escapeHTML(item.editionLabel)}</p>
+              <p class="text-[11px] text-muted">AGE: ${escapeHTML(getCartVariantLabel(item))}</p>
+
             </td>
             <td class="py-3 text-center font-medium text-charcoal">${item.qty}</td>
             <td class="py-3 text-right font-semibold text-charcoal">${formatPKR(item.unitPrice * item.qty)}</td>

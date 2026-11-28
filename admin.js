@@ -455,10 +455,7 @@
       document.getElementById("product-in-stock").checked = true;
       document.getElementById("product-images").value = "";
       renderProductUploads();
-      renderSizeRows();
-      renderVariantTable("colors");
-      renderVariantTable("fits");
-      renderVariantTable("editions");
+      renderVariantTable("ages", defaultAgeVariants());
     }
 
     function editAdminProduct(idx) {
@@ -479,10 +476,7 @@
       const info = product.productInfo || {};
       document.getElementById("product-fabric-text").value = info.craftText || "";
       document.getElementById("product-craft-points").value = (info.craftPoints || []).join(", ");
-      renderSizeRows(info.sizeRows);
-      renderVariantTable("colors", product.colors);
-      renderVariantTable("fits", product.fitVariants);
-      renderVariantTable("editions", product.editionVariants);
+      renderVariantTable("ages", product.ageVariants);
       renderProductUploads();
       switchAdminTab("products");
       openAdminProductForm();
@@ -512,7 +506,17 @@
     }
 
     function variantPrefix(kind) {
-      return kind === "fits" ? "fit" : "edition";
+      return kind === "editions" ? "edition" : "age";
+    }
+
+    function defaultAgeVariants() {
+      return [
+        { label: "1-2 Years", delta: 0, code: "1-2Y" },
+        { label: "3-4 Years", delta: 0, code: "3-4Y" },
+        { label: "5-6 Years", delta: 0, code: "5-6Y" },
+        { label: "7-8 Years", delta: 0, code: "7-8Y" },
+        { label: "9-10 Years", delta: 0, code: "9-10Y" }
+      ];
     }
 
     function renderVariantTable(kind, rows = []) {
@@ -524,7 +528,8 @@
           ? `<td class="p-2"><input data-color-name="${idx}" value="${escapeHTML(row.name || "")}" placeholder="Camel" class="admin-input !px-2 !py-1.5 !text-xs" /></td>
              <td class="p-2"><input data-color-hex="${idx}" value="${escapeHTML(row.hex || "")}" placeholder="#C2A382" class="admin-input !px-2 !py-1.5 !text-xs" /></td>
              <td class="p-2"><input data-color-code="${idx}" value="${escapeHTML(row.code || "")}" placeholder="CAM" class="admin-input !px-2 !py-1.5 !text-xs" /></td>`
-          : `<td class="p-2"><input data-${variantPrefix(kind)}-label="${idx}" value="${escapeHTML(row.label || "")}" placeholder="Standard Fit" class="admin-input !px-2 !py-1.5 !text-xs" /></td>
+          : `<td class="p-2"><input data-${variantPrefix(kind)}-label="${idx}" value="${escapeHTML(row.label || "")}" placeholder="1-2 Years"
+ class="admin-input !px-2 !py-1.5 !text-xs" /></td>
              <td class="p-2"><input data-${variantPrefix(kind)}-delta="${idx}" type="number" value="${Number(row.delta || 0)}" placeholder="0" class="admin-input !px-2 !py-1.5 !text-xs" /></td>
              <td class="p-2"><input data-${variantPrefix(kind)}-code="${idx}" value="${escapeHTML(row.code || "")}" placeholder="STD" class="admin-input !px-2 !py-1.5 !text-xs" /></td>`;
         return `<tr data-variant-row="${idx}" class="border-t border-charcoal/10">${cells}<td class="p-2"><button type="button" data-variant-remove="${kind}" data-index="${idx}" class="w-8 h-8 rounded-full hover:bg-red-700 hover:text-white text-muted" aria-label="Remove row"><i class="fa-solid fa-xmark"></i></button></td></tr>`;
@@ -565,7 +570,7 @@
         delta: Number(row.delta) || 0,
         code: row.code || variantCode(row.label, idx)
       }));
-      return list.length ? list : [{ label: "Standard", delta: 0, code: "STD" }];
+      return list.length ? list : kind === "ages" ? defaultAgeVariants() : [{ label: "Standard", delta: 0, code: "STD" }];
     }
 
     function addVariantRow(kind) {
@@ -718,9 +723,7 @@
             images: [image],
             description: `${category} bulk upload.`,
             productInfo: { craftText: "", craftPoints: [], sizeRows: [], codText: "", exchangeText: "" },
-            colors: [{ name: "As Shown", hex: "#C2A382", code: "AS" }],
-            fitVariants: [{ label: "Standard", delta: 0, code: "STD" }],
-            editionVariants: [{ label: "Original", delta: 0, code: "ORG" }]
+            ageVariants: defaultAgeVariants()
           });
         });
         saveProducts(next);
@@ -1072,9 +1075,7 @@
         e.preventDefault();
         const editingId = Number(document.getElementById("product-id").value);
         const existingProduct = PRODUCTS.find((item) => item.id === editingId);
-        const colors = normalizeVariantRows("colors", getVariantRowsFromForm("colors"));
-        const fits = normalizeVariantRows("fits", getVariantRowsFromForm("fits"));
-        const editions = normalizeVariantRows("editions", getVariantRowsFromForm("editions"));
+        const ages = normalizeVariantRows("ages", getVariantRowsFromForm("ages"));
         const existingInfo = existingProduct ? (existingProduct.productInfo || {}) : {};
         const productInfo = {
           craftText: document.getElementById("product-fabric-text").value.trim(),
@@ -1103,9 +1104,7 @@
           images,
           description: document.getElementById("product-description").value.trim(),
           productInfo,
-          colors,
-          fitVariants: fits,
-          editionVariants: editions
+          ageVariants: ages
         };
 
         const existingIdx = PRODUCTS.findIndex((item) => item.id === product.id);

@@ -187,63 +187,15 @@
             <div class="sm:col-span-2"><label class="admin-label">Craft Points</label><input id="product-craft-points" type="text" placeholder="Pre-shrunk fabric, Double-needle seams, Custom hardware" class="admin-input" /><p class="text-[10px] text-muted mt-1">Separate points with commas.</p></div>
             <div class="sm:col-span-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="admin-label">Size &amp; Fit Guide</label>
-                <button type="button" id="admin-size-row-add-btn" data-add-size-row class="px-3 py-1.5 rounded-full bg-sand text-charcoal text-[11px] font-semibold"><i class="fa-solid fa-plus mr-1"></i> Add Row</button>
+                <label class="admin-label">Age Variants</label>
+                <button type="button" id="admin-age-row-add-btn" data-add-variant="ages" class="px-3 py-1.5 rounded-full bg-sand text-charcoal text-[11px] font-semibold"><i class="fa-solid fa-plus mr-1"></i> Add Age</button>
               </div>
               <div class="overflow-x-auto rounded-xl border border-charcoal/10">
                 <table class="w-full text-left text-xs">
                   <thead class="bg-sand text-charcoal font-semibold">
-                    <tr>
-                      <th class="p-2">Fit Variant</th>
-                      <th class="p-2">Chest (in)</th>
-                      <th class="p-2">Length (in)</th>
-                      <th class="p-2">Shoulder (in)</th>
-                      <th class="p-2 w-12"></th>
-                    </tr>
+                    <tr><th class="p-2">Age</th><th class="p-2">Price Change (PKR)</th><th class="p-2">Code</th><th class="p-2 w-12"></th></tr>
                   </thead>
-                  <tbody id="admin-size-rows-body"></tbody>
-                </table>
-              </div>
-            </div>
-            <div class="sm:col-span-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="admin-label">Colors</label>
-                <button type="button" id="admin-color-row-add-btn" data-add-variant="colors" class="px-3 py-1.5 rounded-full bg-sand text-charcoal text-[11px] font-semibold"><i class="fa-solid fa-plus mr-1"></i> Add Color</button>
-              </div>
-              <div class="overflow-x-auto rounded-xl border border-charcoal/10">
-                <table class="w-full text-left text-xs">
-                  <thead class="bg-sand text-charcoal font-semibold">
-                    <tr><th class="p-2">Color Name</th><th class="p-2">Hex</th><th class="p-2">Code</th><th class="p-2 w-12"></th></tr>
-                  </thead>
-                  <tbody id="admin-colors-rows-body"></tbody>
-                </table>
-              </div>
-            </div>
-            <div class="sm:col-span-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="admin-label">Fit Variants</label>
-                <button type="button" id="admin-fit-row-add-btn" data-add-variant="fits" class="px-3 py-1.5 rounded-full bg-sand text-charcoal text-[11px] font-semibold"><i class="fa-solid fa-plus mr-1"></i> Add Fit</button>
-              </div>
-              <div class="overflow-x-auto rounded-xl border border-charcoal/10">
-                <table class="w-full text-left text-xs">
-                  <thead class="bg-sand text-charcoal font-semibold">
-                    <tr><th class="p-2">Fit Name</th><th class="p-2">Price Change (PKR)</th><th class="p-2">Code</th><th class="p-2 w-12"></th></tr>
-                  </thead>
-                  <tbody id="admin-fits-rows-body"></tbody>
-                </table>
-              </div>
-            </div>
-            <div class="sm:col-span-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="admin-label">Edition Variants</label>
-                <button type="button" id="admin-edition-row-add-btn" data-add-variant="editions" class="px-3 py-1.5 rounded-full bg-sand text-charcoal text-[11px] font-semibold"><i class="fa-solid fa-plus mr-1"></i> Add Edition</button>
-              </div>
-              <div class="overflow-x-auto rounded-xl border border-charcoal/10">
-                <table class="w-full text-left text-xs">
-                  <thead class="bg-sand text-charcoal font-semibold">
-                    <tr><th class="p-2">Edition Name</th><th class="p-2">Price Change (PKR)</th><th class="p-2">Code</th><th class="p-2 w-12"></th></tr>
-                  </thead>
-                  <tbody id="admin-editions-rows-body"></tbody>
+                  <tbody id="admin-ages-rows-body"></tbody>
                 </table>
               </div>
             </div>
@@ -351,7 +303,8 @@
             </div>
             <div class="sm:col-span-2 space-y-3 rounded-2xl border border-charcoal/10 bg-ivory/70 p-4">
               <p class="text-xs font-semibold text-charcoal">Product Detail Panels</p>
-              <p class="text-[10px] text-muted">Shown on every product page: Fabric &amp; Craftsmanship, Size &amp; Fit Guide, COD &amp; Exchange Policy.</p>
+              <p class="text-[10px] text-muted">Shown on every product page: Fabric &amp; Craftsmanship, COD &amp; Exchange Policy.
+</p>
               <div class="grid grid-cols-1 gap-2">
                 <input id="admin-craft-point-1" class="admin-input" placeholder="Craft point 1" />
                 <input id="admin-craft-point-2" class="admin-input" placeholder="Craft point 2" />

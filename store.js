@@ -118,11 +118,10 @@
     }
 
     function getProductPriceRange(product) {
-      const minFit = Math.min(...product.fitVariants.map((v) => v.delta));
-      const maxFit = Math.max(...product.fitVariants.map((v) => v.delta));
-      const minEd = Math.min(...product.editionVariants.map((v) => v.delta));
-      const maxEd = Math.max(...product.editionVariants.map((v) => v.delta));
-      return { minPrice: product.basePrice + minFit + minEd, maxPrice: product.basePrice + maxFit + maxEd };
+      const deltas = (product.ageVariants || []).map((v) => Number(v.delta) || 0);
+      const minDelta = deltas.length ? Math.min(...deltas) : 0;
+      const maxDelta = deltas.length ? Math.max(...deltas) : 0;
+      return { minPrice: product.basePrice + minDelta, maxPrice: product.basePrice + maxDelta };
     }
 
     function createProductCardHTML(product) {
@@ -159,14 +158,14 @@
               onclick="openProductDetailPage(${product.id})" />
             <button onclick="openProductDetailPage(${product.id})"
               class="absolute bottom-3.5 inset-x-3.5 py-2.5 rounded-xl bg-ivory/95 hover:bg-charcoal text-charcoal hover:text-ivory backdrop-blur-md text-xs font-semibold uppercase tracking-wider shadow-md opacity-95 sm:opacity-0 sm:translate-y-2 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 transition-all duration-300">
-              Select Variants &amp; View
+              Select Age &amp; View
             </button>
           </div>
           <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
             <div>
               <div class="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-muted">
                 <span>${product.category}</span>
-                <span>${product.fitVariants.length * product.editionVariants.length} Variants</span>
+                <span>${(product.ageVariants || []).length} Ages</span>
               </div>
               <h3 onclick="openProductDetailPage(${product.id})"
                 class="font-serif text-xl font-semibold text-charcoal mt-1 leading-snug hover:text-terracotta transition-colors cursor-pointer">${product.name}</h3>
@@ -299,15 +298,12 @@
     function quickAddDefaultVariant(productId) {
       const product = findProduct(productId);
       if (!product) return;
-      const color = product.colors[0];
-      const fit = product.fitVariants[0];
-      const edition = product.editionVariants[0];
-      const key = `${product.sku}-${color.code}-${fit.code}-${edition.code}`;
+      const age = (product.ageVariants || [])[0] || { label: "Standard", delta: 0, code: "AGE" };
+      const key = `${product.sku}-${age.code}`;
       addItemToCart({
         key, id: product.id, sku: key, name: product.name,
-        unitPrice: product.basePrice + fit.delta + edition.delta,
-        image: product.images[0], color: color.name, fitLabel: fit.label,
-        editionLabel: edition.label, qty: 1
+        unitPrice: product.basePrice + (Number(age.delta) || 0),
+        image: product.images[0], ageLabel: age.label, qty: 1
       });
       openCart();
     }
@@ -385,7 +381,7 @@
                   </svg>
                 </button>
               </div>
-              <p class="text-[11px] text-muted mt-0.5 leading-tight">${item.color} &bull; ${item.fitLabel}<br/><span class="text-charcoal/75">${item.editionLabel}</span></p>
+              <p class="text-[11px] text-muted mt-0.5 leading-tight">AGE: ${escapeHTML(getCartVariantLabel(item))}</p>
             </div>
             <div class="flex items-center justify-between pt-2">
               <div class="inline-flex items-center rounded-full bg-ivory border border-charcoal/15">

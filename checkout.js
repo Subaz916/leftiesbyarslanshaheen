@@ -15,7 +15,7 @@
               <img src="${item.image}" alt="${item.name}" class="w-12 h-14 rounded-lg object-cover shrink-0 bg-ivory" />
               <div class="min-w-0">
                 <p class="text-xs sm:text-sm font-semibold text-charcoal truncate">${item.name}</p>
-                <p class="text-[11px] text-muted truncate">${item.color} &bull; ${item.fitLabel} &bull; ${item.editionLabel}</p>
+                <p class="text-[11px] text-muted truncate">AGE: ${getCartVariantLabel(item)}</p>
                 <p class="text-[11px] font-medium text-charcoal mt-0.5">Qty: ${item.qty} &times; ${formatPKR(item.unitPrice)}</p>
               </div>
             </div>

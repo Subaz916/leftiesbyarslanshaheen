@@ -1,17 +1,14 @@
     const pdpState = {
       product: null,
       selectedImageIdx: 0,
-      selectedColorIdx: 0,
-      selectedFitIdx: 0,
-      selectedEditionIdx: 0,
+      selectedAgeIdx: 0,
       qty: 1
     };
 
     function getCurrentPDPUnitPrice() {
-      const { product, selectedFitIdx, selectedEditionIdx } = pdpState;
-      const fitDelta = product.fitVariants[selectedFitIdx]?.delta || 0;
-      const editionDelta = product.editionVariants[selectedEditionIdx]?.delta || 0;
-      return product.basePrice + fitDelta + editionDelta;
+      const { product, selectedAgeIdx } = pdpState;
+      const ageDelta = Number((product.ageVariants || [])[selectedAgeIdx]?.delta) || 0;
+      return product.basePrice + ageDelta;
     }
 
     function renderPDPGallery() {
@@ -29,49 +26,30 @@
     }
 
     function renderPDPVariantsAndPricing() {
-      const { product, selectedColorIdx, selectedFitIdx, selectedEditionIdx, qty } = pdpState;
-      const selectedColor = product.colors[selectedColorIdx];
-      document.getElementById("pdp-selected-color-name").textContent = selectedColor.name;
-      document.getElementById("pdp-color-swatches").innerHTML = product.colors.map((c, idx) => `
-        <button type="button" onclick="selectPDPColor(${idx})"
-          class="flex items-center gap-2 px-3 py-2 rounded-full border text-[11px] sm:text-xs font-semibold transition ${
-            idx === selectedColorIdx ? "border-charcoal bg-charcoal text-ivory shadow-xs" : "border-charcoal/20 bg-sand/60 text-charcoal hover:border-charcoal"
-          }">
-          <span class="w-3.5 h-3.5 rounded-full border border-white/40 shrink-0" style="background-color: ${c.hex}"></span>
-          <span>${c.name}</span>
-        </button>`).join("");
-
-      document.getElementById("pdp-fit-variants").innerHTML = product.fitVariants.map((v, idx) => {
-        const active = idx === selectedFitIdx;
-        const deltaLabel = v.delta === 0 ? "Included" : `+${formatPKR(v.delta)}`;
-        return `
-          <button type="button" onclick="selectPDPFit(${idx})"
-            class="p-3 rounded-2xl border text-left transition ${
-              active ? "border-terracotta bg-terracotta/10 ring-1 ring-terracotta" : "border-charcoal/15 bg-sand/50 hover:border-charcoal"
-            }">
-            <span class="block text-xs font-bold text-charcoal">${v.label}</span>
-            <span class="block text-[11px] font-medium ${active ? "text-terracotta" : "text-muted"} mt-0.5">${deltaLabel}</span>
-          </button>`;
-      }).join("");
-
-      document.getElementById("pdp-edition-variants").innerHTML = product.editionVariants.map((v, idx) => {
-        const active = idx === selectedEditionIdx;
-        const deltaLabel = v.delta === 0 ? "Standard" : `+${formatPKR(v.delta)}`;
-        return `
-          <button type="button" onclick="selectPDPEdition(${idx})"
-            class="p-3 rounded-2xl border text-left transition ${
-              active ? "border-terracotta bg-terracotta/10 ring-1 ring-terracotta" : "border-charcoal/15 bg-sand/50 hover:border-charcoal"
-            }">
-            <span class="block text-xs font-bold text-charcoal">${v.label}</span>
-            <span class="block text-[11px] font-medium ${active ? "text-terracotta" : "text-muted"} mt-0.5">${deltaLabel}</span>
-          </button>`;
-      }).join("");
+      const { product, selectedAgeIdx, qty } = pdpState;
+      const ageVariants = product.ageVariants || [];
+      const selectedAge = ageVariants[selectedAgeIdx] || ageVariants[0];
+      const selectedAgeName = document.getElementById("pdp-selected-age-name");
+      if (selectedAgeName) selectedAgeName.textContent = selectedAge ? selectedAge.label : "";
+      const ageContainer = document.getElementById("pdp-age-variants");
+      if (ageContainer) {
+        ageContainer.innerHTML = ageVariants.map((v, idx) => {
+          const active = idx === selectedAgeIdx;
+          const deltaLabel = Number(v.delta) === 0 ? "Included" : `+${formatPKR(Number(v.delta))}`;
+          return `
+            <button type="button" onclick="selectPDPAge(${idx})"
+              class="p-3 rounded-2xl border text-left transition ${
+                active ? "border-terracotta bg-terracotta/10 ring-1 ring-terracotta" : "border-charcoal/15 bg-sand/50 hover:border-charcoal"
+              }">
+              <span class="block text-xs font-bold text-charcoal">${escapeHTML(v.label)}</span>
+              <span class="block text-[11px] font-medium ${active ? "text-terracotta" : "text-muted"} mt-0.5">${deltaLabel}</span>
+            </button>`;
+        }).join("");
+      }
 
       const unitPrice = getCurrentPDPUnitPrice();
       const totalDelta = unitPrice - product.basePrice;
-      const fitObj = product.fitVariants[selectedFitIdx];
-      const edObj = product.editionVariants[selectedEditionIdx];
-      const dynamicSKU = `${product.sku}-${selectedColor.code}-${fitObj.code}-${edObj.code}`;
+      const dynamicSKU = `${product.sku}-${selectedAge ? selectedAge.code : "AGE"}`;
 
       document.getElementById("pdp-sku-label").textContent = `SKU: ${dynamicSKU}`;
       document.getElementById("pdp-dynamic-price").textContent = formatPKR(unitPrice);
@@ -241,21 +219,16 @@
     }
 
     function selectPDPImage(idx) { pdpState.selectedImageIdx = idx; renderPDPGallery(); }
-    function selectPDPColor(idx) { pdpState.selectedColorIdx = idx; renderPDPVariantsAndPricing(); }
-    function selectPDPFit(idx) { pdpState.selectedFitIdx = idx; renderPDPVariantsAndPricing(); }
-    function selectPDPEdition(idx) { pdpState.selectedEditionIdx = idx; renderPDPVariantsAndPricing(); }
+    function selectPDPAge(idx) { pdpState.selectedAgeIdx = idx; renderPDPVariantsAndPricing(); }
 
     function currentPDPSelection() {
-      const { product, selectedColorIdx, selectedFitIdx, selectedEditionIdx, qty } = pdpState;
-      const color = product.colors[selectedColorIdx];
-      const fit = product.fitVariants[selectedFitIdx];
-      const edition = product.editionVariants[selectedEditionIdx];
+      const { product, selectedAgeIdx, qty } = pdpState;
+      const age = (product.ageVariants || [])[selectedAgeIdx] || { label: "Age", code: "AGE", delta: 0 };
       const unitPrice = getCurrentPDPUnitPrice();
-      const key = `${product.sku}-${color.code}-${fit.code}-${edition.code}`;
+      const key = `${product.sku}-${age.code}`;
       return {
         key, id: product.id, sku: key, name: product.name, unitPrice,
-        image: product.images[0], color: color.name, fitLabel: fit.label,
-        editionLabel: edition.label, qty
+        image: product.images[0], ageLabel: age.label, qty
       };
     }
 
@@ -356,7 +329,7 @@
         }
       });
 
-      Object.assign(pdpState, { product, selectedImageIdx: 0, selectedColorIdx: 0, selectedFitIdx: 0, selectedEditionIdx: 0, qty: 1 });
+      Object.assign(pdpState, { product, selectedImageIdx: 0, selectedAgeIdx: 0, qty: 1 });
 
       document.getElementById("pdp-breadcrumb-cat").textContent = product.category;
       document.getElementById("pdp-breadcrumb-name").textContent = product.name;

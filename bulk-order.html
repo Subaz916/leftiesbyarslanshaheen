@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B2B Bulk Order — Lefties Brand Arslan Shaheen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF9F6', sand: '#F2EFE9', charcoal: '#141414', muted: '#5C5A55',
+            terracotta: '#C85A32', terracottaDark: '#A84622',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'], serif: ['Cormorant Garamond', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-ivory text-charcoal antialiased selection:bg-terracotta selection:text-white" data-page="bulk-order">
+
+  <header class="sticky top-0 z-40 glass-nav border-b border-charcoal/10">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
+      <a href="index.html" class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-sand hover:bg-charcoal hover:text-ivory text-charcoal text-xs sm:text-sm font-semibold transition shrink-0">
+        <i class="fa-solid fa-arrow-left text-terracotta"></i>
+        <span>Store</span>
+      </a>
+      <a href="index.html" class="text-center hidden sm:block">
+        <span class="font-serif text-lg font-bold tracking-[0.14em] text-charcoal block leading-none">LEFTIES BRAND</span>
+        <span class="text-[9px] font-semibold tracking-[0.28em] uppercase text-terracotta block mt-0.5">ARSLAN SHAHEEN</span>
+      </a>
+      <a href="orders.html" class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-charcoal text-ivory hover:bg-terracotta text-[11px] sm:text-xs font-semibold transition shrink-0">
+        <i class="fa-regular fa-clipboard"></i>
+        <span>My Orders</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-8">
+    <div class="bulk-hero flex items-start gap-4 sm:gap-6">
+      <div class="bulk-hero-mark w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-charcoal text-ivory grid place-items-center shrink-0">
+        <i class="fa-solid fa-handshake bulk-hero-icon text-xl sm:text-2xl"></i>
+        <span class="bulk-hero-ping"></span>
+      </div>
+      <div class="space-y-2 min-w-0">
+        <div class="bulk-hero-kicker flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+          <span class="text-xs font-semibold uppercase tracking-[0.25em] text-terracotta">Wholesale Desk</span>
+        </div>
+        <h1 class="bulk-hero-title font-serif text-3xl sm:text-5xl font-semibold text-charcoal">B2B Bulk Order</h1>
+        <p class="bulk-hero-copy text-xs sm:text-sm text-muted max-w-2xl">Fill the form below. We review bulk inquiries and confirm stock, pricing, and dispatch timing with you.</p>
+      </div>
+    </div>
+
+    <form id="bulk-form" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-8 space-y-6">
+        <section class="bg-sand/60 p-5 sm:p-7 rounded-3xl border border-charcoal/10 space-y-4">
+          <h2 class="font-serif text-2xl font-semibold">Business Details</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="space-y-1.5">
+              <span class="admin-label">Business Type</span>
+              <select id="bulk-business-type" required class="admin-input">
+                <option value="Online Seller">Online Seller</option>
+                <option value="Offline Shopkeeper">Offline Shopkeeper</option>
+              </select>
+            </label>
+            <label class="space-y-1.5">
+              <span class="admin-label">Shop / Store Name</span>
+              <input id="bulk-shop-name" type="text" required class="admin-input" />
+            </label>
+            <label class="space-y-1.5">
+              <span class="admin-label">Owner / Contact Name</span>
+              <input id="bulk-contact-name" type="text" required class="admin-input" />
+            </label>
+            <label class="space-y-1.5">
+              <span class="admin-label">Phone Number</span>
+              <input id="bulk-phone" type="tel" required class="admin-input" />
+            </label>
+            <label id="bulk-store-url-field" class="space-y-1.5 hidden sm:col-span-2">
+              <span class="admin-label">Store URL</span>
+              <input id="bulk-store-url" type="url" placeholder="https://yourstore.com" class="admin-input" />
+            </label>
+            <label class="space-y-1.5 sm:col-span-2">
+              <span class="admin-label">WhatsApp Number</span>
+              <input id="bulk-whatsapp" type="tel" required class="admin-input" />
+            </label>
+          </div>
+        </section>
+
+        <section id="bulk-receive-section" class="bg-sand/60 p-5 sm:p-7 rounded-3xl border border-charcoal/10 space-y-4">
+          <h2 class="font-serif text-2xl font-semibold">Receive Method</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="space-y-1.5">
+              <span class="admin-label">Receive Type</span>
+              <select id="bulk-receive-type" class="admin-input">
+                <option value="Delivery">Delivery</option>
+                <option value="Pickup">Pickup</option>
+              </select>
+            </label>
+            <div id="bulk-delivery-method-field" class="space-y-1.5">
+              <span class="admin-label">Delivery Method</span>
+              <select id="bulk-delivery-method" class="admin-input">
+                <option value="Home Delivery">Home Delivery</option>
+                <option value="Courier Service">Courier Service</option>
+                <option value="Express Delivery">Express Delivery</option>
+              </select>
+            </div>
+            <div id="bulk-pickup-method-field" class="space-y-1.5 hidden">
+              <span class="admin-label">Pickup Method</span>
+              <select id="bulk-pickup-method" class="admin-input">
+                <option value="Store Pickup">Store Pickup</option>
+                <option value="Warehouse Pickup">Warehouse Pickup</option>
+              </select>
+            </div>
+            <div id="bulk-pickup-note" class="hidden sm:col-span-2 p-4 rounded-2xl bg-ivory border border-charcoal/10 text-xs space-y-1">
+              <p class="font-semibold text-charcoal">Pickup Address</p>
+              <p class="text-muted">Lefties Brand Studio, Model Town, Lahore.</p>
+              <p class="text-muted">Visit timing: Monday to Saturday, 11:00 AM to 7:00 PM.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="bulk-address-section" class="bg-sand/60 p-5 sm:p-7 rounded-3xl border border-charcoal/10 space-y-4">
+          <h2 class="font-serif text-2xl font-semibold">Delivery Address</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="space-y-1.5 sm:col-span-2">
+              <span class="admin-label">Street / Address</span>
+              <input id="bulk-address-street" type="text" required class="admin-input" />
+            </label>
+            <label class="space-y-1.5">
+              <span class="admin-label">City</span>
+              <input id="bulk-address-city" type="text" required class="admin-input" />
+            </label>
+            <label class="space-y-1.5">
+              <span class="admin-label">State / Province</span>
+              <input id="bulk-address-state" type="text" required class="admin-input" />
+            </label>
+            <label class="space-y-1.5">
+              <span class="admin-label">Pincode / Postal Code</span>
+              <input id="bulk-address-pincode" type="text" required class="admin-input" />
+            </label>
+          </div>
+        </section>
+
+        <section class="bg-sand/60 p-5 sm:p-7 rounded-3xl border border-charcoal/10 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-serif text-2xl font-semibold">Select Products by Age</h2>
+            <span id="bulk-item-count" class="text-xs text-muted">0 products selected</span>
+          </div>
+          <p class="text-[11px] text-muted">Choose quantities separately for ages 1 to 12 years.</p>
+          <div id="bulk-product-list" class="space-y-3"></div>
+        </section>
+
+        <section class="bg-sand/60 p-5 sm:p-7 rounded-3xl border border-charcoal/10 space-y-4">
+          <h2 class="font-serif text-2xl font-semibold">Custom Requirements</h2>
+          <label class="block space-y-1.5">
+            <span class="admin-label">Additional Notes / Custom Requirements</span>
+            <textarea id="bulk-notes" rows="4" placeholder="Custom packaging, mixed sizes, delivery timing..." class="admin-input"></textarea>
+          </label>
+        </section>
+      </div>
+
+      <aside class="lg:col-span-4">
+        <div class="lg:sticky lg:top-28 bg-charcoal text-ivory p-5 sm:p-6 rounded-3xl space-y-4">
+          <div>
+            <span class="text-[10px] uppercase tracking-[0.25em] text-terracotta">Bulk Desk</span>
+            <h2 class="font-serif text-2xl font-semibold mt-1">Bulk Inquiry Summary</h2>
+          </div>
+          <div class="space-y-2 text-xs sm:text-sm">
+            <div class="flex items-center justify-between"><span class="text-ivory/60">Selected products</span><span id="bulk-item-count-side">0</span></div>
+            <div class="pt-3 border-t border-white/15 text-sm font-semibold text-terracotta">Owner will contact you</div>
+            <p class="text-[11px] text-ivory/60 leading-relaxed">No charges are shown here. Final pricing is confirmed after review.</p>
+            <p lang="ur" dir="rtl" class="text-[11px] font-bold text-ivory leading-relaxed">یہاں کوئی چارجز نہیں دکھائے گئے۔ حتمی قیمت جائزے کے بعد طے کی جائے گی۔</p>
+          </div>
+          <button id="bulk-submit-btn" type="submit" class="w-full py-3.5 rounded-full bg-terracotta hover:bg-white hover:text-charcoal text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-paper-plane bulk-submit-icon"></i>
+            <span id="bulk-submit-label">Submit Bulk Inquiry</span>
+          </button>
+          <p class="text-[11px] text-ivory/50 leading-relaxed">This is an inquiry, not a payment. Our team confirms final pricing before dispatch.</p>
+          <p lang="ur" dir="rtl" class="text-[11px] font-bold text-ivory leading-relaxed">یہ ایک درخواست ہے، ادائیگی نہیں۔ ہماری ٹیم ڈسپیچ سے پہلے حتمی قیمت کی تصدیق کرے گی۔</p>
+        </div>
+      </aside>
+    </form>
+
+    <section id="bulk-success" class="hidden">
+      <div class="bulk-ticket max-w-3xl mx-auto">
+        <div class="bulk-ticket-glow"></div>
+        <div class="bulk-ticket-sheen"></div>
+        <span class="bulk-ticket-stamp hidden sm:block">INQUIRY CREATED</span>
+        <div class="bulk-ticket-main">
+          <div class="bulk-ticket-seal">
+            <span class="bulk-ticket-seal-ring"></span>
+            <i class="fa-solid fa-circle-check bulk-ticket-check"></i>
+          </div>
+          <div class="space-y-2">
+            <span class="text-[10px] font-semibold uppercase tracking-[0.28em] text-terracotta">Inquiry Ticket</span>
+            <h2 class="font-serif text-2xl sm:text-4xl font-semibold">Bulk inquiry submitted</h2>
+            <p class="text-xs sm:text-sm text-muted">We will contact you shortly to confirm stock and pricing.</p>
+          </div>
+        </div>
+        <div class="bulk-ticket-divider"><span></span></div>
+        <div class="bulk-ticket-details">
+          <div>
+            <span class="bulk-ticket-label">Booking Reference</span>
+            <span id="bulk-success-id" class="bulk-ticket-code font-mono font-bold text-charcoal"></span>
+          </div>
+          <div>
+            <span class="bulk-ticket-label">Current Status</span>
+            <span class="bulk-ticket-status">Awaiting owner confirmation</span>
+          </div>
+          <div class="sm:col-span-2">
+            <span class="bulk-ticket-label">Inquiry URL</span>
+            <a id="ORDERNUMBER" href="bulk-order.html?ID=ORDERNUMBER" class="bulk-ticket-link font-mono text-xs text-terracotta underline break-all">bulk-order.html?ID=ORDERNUMBER</a>
+          </div>
+        </div>
+        <div class="bulk-order-steps">
+          <div class="bulk-ticket-step" data-ticket-step="0" style="--step-delay: 0.1s">
+            <span class="bulk-ticket-step-icon"><i class="fa-solid fa-store"></i></span>
+            <span>Checking business details</span>
+            <i class="fa-solid fa-circle-check bulk-ticket-step-check"></i>
+          </div>
+          <div class="bulk-ticket-step" data-ticket-step="1" style="--step-delay: 0.3s">
+            <span class="bulk-ticket-step-icon"><i class="fa-solid fa-shirt"></i></span>
+            <span>Reviewing age-wise products</span>
+            <i class="fa-solid fa-circle-check bulk-ticket-step-check"></i>
+          </div>
+          <div class="bulk-ticket-step" data-ticket-step="2" style="--step-delay: 0.5s">
+            <span class="bulk-ticket-step-icon"><i class="fa-solid fa-truck"></i></span>
+            <span>Confirming receive method</span>
+            <i class="fa-solid fa-circle-check bulk-ticket-step-check"></i>
+          </div>
+          <div class="bulk-ticket-step" data-ticket-step="3" style="--step-delay: 0.7s">
+            <span class="bulk-ticket-step-icon"><i class="fa-solid fa-ticket"></i></span>
+            <span>Creating inquiry ticket</span>
+            <i class="fa-solid fa-circle-check bulk-ticket-step-check"></i>
+          </div>
+          <div class="bulk-ticket-step" data-ticket-step="4" style="--step-delay: 0.9s">
+            <span class="bulk-ticket-step-icon"><i class="fa-solid fa-paper-plane"></i></span>
+            <span>Sending to bulk desk</span>
+            <i class="fa-solid fa-circle-check bulk-ticket-step-check"></i>
+          </div>
+        </div>
+        <div class="bulk-ticket-footer">
+          <div class="bulk-ticket-barcode" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <a href="index.html" class="inline-flex px-5 py-3 rounded-full bg-charcoal text-ivory text-xs font-semibold hover:bg-terracotta transition">Back to Store</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast-notification" class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 max-w-[calc(100vw-2.5rem)] pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-charcoal text-ivory px-5 py-3 rounded-2xl shadow-xl border border-white/10 text-xs sm:text-sm font-medium flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+    <span id="toast-message">Bulk inquiry submitted</span>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="supabase.js"></script>
+  <script src="script.js"></script>
+  <script src="bulk-order.js"></script>
+</body>
+</html>

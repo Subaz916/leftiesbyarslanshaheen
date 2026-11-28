@@ -111,6 +111,7 @@
             <div class="flex items-center gap-6">
               <button id="footer-orders-btn" class="hover:text-ivory transition">My Orders</button>
               <a href="track-order.html" class="hover:text-ivory transition">Track COD Order</a>
+              <a href="bulk-order.html" class="hover:text-ivory transition">B2B Bulk Order</a>
             </div>
           </div>
         </div>`;

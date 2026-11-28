@@ -438,6 +438,38 @@
         </div>`).join("") : '<p class="text-xs text-muted">No orders match this filter.</p>';
     }
 
+    function renderBulkInquiries() {
+      const host = document.getElementById("admin-bulk-list");
+      if (!host) return;
+      host.innerHTML = bulkInquiries.length ? bulkInquiries.map((inquiry, idx) => `
+        <div class="admin-card bg-sand/60 p-4 sm:p-5 rounded-2xl border border-charcoal/10 space-y-3" style="animation-delay:${idx * 60}ms">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-mono text-sm font-bold text-terracotta">${escapeHTML(inquiry.id)}</p>
+              <p class="text-xs text-muted">${escapeHTML(new Date(inquiry.inquiryDate).toLocaleString())} &bull; ${escapeHTML(inquiry.businessType)}</p>
+              <p class="text-sm font-semibold">${escapeHTML(inquiry.shopName)}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="adminSetBulkInquiryStatus('${inquiry.id}', this.value)" class="px-3 py-2 text-xs bg-ivory border border-charcoal/15 rounded-xl">
+                ${["New", "Contacted", "Closed"].map((status) => `<option value="${status}" ${inquiry.status === status ? "selected" : ""}>${status}</option>`).join("")}
+              </select>
+              <a href="https://wa.me/${normalizeWhatsAppNumber(inquiry.whatsapp || inquiry.phone)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-full bg-emerald-800 text-white text-[11px] font-semibold"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</a>
+              <button onclick="adminDeleteBulkInquiry('${inquiry.id}')" class="px-3 py-2 rounded-full bg-red-700 text-white text-[11px] font-semibold"><i class="fa-solid fa-trash mr-1"></i> Delete</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div><span class="font-semibold text-charcoal">Contact:</span> ${escapeHTML(inquiry.contactName)}</div>
+            <div><span class="font-semibold text-charcoal">Phone:</span> ${escapeHTML(inquiry.phone)}</div>
+            ${inquiry.storeUrl ? `<div class="sm:col-span-2"><span class="font-semibold text-charcoal">Store URL:</span> <a href="${escapeHTML(inquiry.storeUrl)}" target="_blank" rel="noopener" class="text-terracotta underline">${escapeHTML(inquiry.storeUrl)}</a></div>` : ""}
+            <div class="sm:col-span-2"><span class="font-semibold text-charcoal">Receive:</span> ${escapeHTML(inquiry.receiveType || "Delivery")}${inquiry.deliveryMethod ? " &bull; " + escapeHTML(inquiry.deliveryMethod) : ""}${inquiry.pickupMethod ? " &bull; " + escapeHTML(inquiry.pickupMethod) : ""}${inquiry.pickupLocation ? " &bull; " + escapeHTML(inquiry.pickupLocation) : ""}${inquiry.pickupTiming ? " &bull; " + escapeHTML(inquiry.pickupTiming) : ""}</div>
+            ${inquiry.receiveType === "Pickup" ? "" : `<div class="sm:col-span-2"><span class="font-semibold text-charcoal">Address:</span> ${escapeHTML(inquiry.address.street)}, ${escapeHTML(inquiry.address.city)}, ${escapeHTML(inquiry.address.state)}, ${escapeHTML(inquiry.address.pincode)}</div>`}
+            <div class="sm:col-span-2"><span class="font-semibold text-charcoal">Products:</span> ${escapeHTML(getBulkInquiryItemSummary(inquiry))}</div>
+            <div><span class="font-semibold text-charcoal">Pricing:</span> Owner will contact you</div>
+            ${inquiry.notes ? `<div class="sm:col-span-2"><span class="font-semibold text-charcoal">Notes:</span> ${escapeHTML(inquiry.notes)}</div>` : ""}
+          </div>
+        </div>`).join("") : '<p class="text-xs text-muted">No bulk inquiries yet.</p>';
+    }
+
     function openAdminProductForm() {
       document.getElementById("admin-product-form-wrap").classList.remove("hidden");
       smoothScrollToElement(document.getElementById("admin-product-form-wrap"), 24);
@@ -1020,6 +1052,7 @@
     function renderAllAdmin() {
       renderDashboard();
       renderAdminOrders();
+      renderBulkInquiries();
       renderAdminProducts();
       renderAdminCategories();
       renderAdminSections();
@@ -1056,6 +1089,7 @@
 
       document.getElementById("admin-order-filter").addEventListener("change", renderAdminOrders);
       document.getElementById("admin-delete-all-orders-btn").addEventListener("click", adminDeleteAllOrders);
+      document.getElementById("admin-delete-all-bulk-btn").addEventListener("click", adminDeleteAllBulkInquiries);
       document.getElementById("admin-delete-all-orders-data-btn").addEventListener("click", adminDeleteAllOrders);
       document.getElementById("admin-optimize-images-btn").addEventListener("click", optimizeStoreImages);
       document.getElementById("admin-migrate-images-btn").addEventListener("click", migrateStoreImagesToBucket);

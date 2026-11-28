@@ -211,6 +211,8 @@
             links: [
               { label: "My Orders", href: "orders.html" },
               { label: "Track COD Order", href: "track-order.html" },
+              { label: "B2B Bulk Order", href: "bulk-order.html" },
+
               { label: "Privacy Policy", href: "#home" },
               { label: "7-Day Exchange Policy", href: "#home" }
             ]
@@ -340,7 +342,10 @@
     let cart = [];
     let placedOrders = [];
     let productReviews = [];
+    let bulkInquiries = [];
+    let lastBulkInquiryId = "";
     let onCartChanged = null;
+
 
     function saveCart() {
       persistStore();
@@ -384,14 +389,61 @@
       persistStore();
     }
 
+    function saveBulkInquiries() {
+      persistStore();
+    }
+
+    function submitBulkInquiry(data) {
+      const now = new Date();
+      const sequence = String(Date.now()).slice(-6);
+      const inquiry = {
+        ...data,
+        id: `B2B-${now.getFullYear()}-${sequence}`,
+        inquiryDate: now.toISOString(),
+        status: "New",
+        deviceId: getDeviceId()
+      };
+      bulkInquiries.unshift(inquiry);
+      lastBulkInquiryId = inquiry.id;
+      saveBulkInquiries();
+      return inquiry;
+    }
+
+    function adminSetBulkInquiryStatus(id, status) {
+      const inquiry = bulkInquiries.find((item) => item.id === id);
+      if (!inquiry) return;
+      inquiry.status = status;
+      saveBulkInquiries();
+    }
+
+    function adminDeleteBulkInquiry(id) {
+      if (!confirm("Delete this bulk inquiry?")) return;
+      bulkInquiries = bulkInquiries.filter((item) => item.id !== id);
+      saveBulkInquiries();
+    }
+
+    function adminDeleteAllBulkInquiries() {
+      if (!confirm("Delete all bulk inquiries?")) return;
+      bulkInquiries = [];
+      saveBulkInquiries();
+    }
+
+    function getBulkInquiryItemSummary(inquiry) {
+      return (inquiry.items || []).map((item) => `${item.name}${item.age ? " (Age " + item.age + ")" : ""} × ${item.qty}`).join(", ");
+    }
+
     function getStoreStateSnapshot() {
+
       return {
         products: PRODUCTS,
         siteConfig,
         cart,
         placedOrders,
         productReviews,
-        lastOrderId
+        bulkInquiries,
+        lastOrderId,
+        lastBulkInquiryId
+
       };
     }
 
@@ -429,7 +481,9 @@
       if (Array.isArray(data.cart)) cart = data.cart;
       if (Array.isArray(data.placedOrders)) placedOrders = data.placedOrders;
       if (Array.isArray(data.productReviews)) productReviews = data.productReviews;
+      if (Array.isArray(data.bulkInquiries)) bulkInquiries = data.bulkInquiries;
       if (data.lastOrderId) lastOrderId = data.lastOrderId;
+      if (data.lastBulkInquiryId) lastBulkInquiryId = data.lastBulkInquiryId;
       adminPasswordHash = data.adminPasswordHash || adminPasswordHash || (await hashAdminPassword(DEFAULT_ADMIN_PASSWORD));
     }
 
@@ -457,8 +511,11 @@
       if (Array.isArray(data.cart)) cart = data.cart;
       if (Array.isArray(data.placedOrders)) placedOrders = data.placedOrders;
       if (Array.isArray(data.productReviews)) productReviews = data.productReviews;
+      if (Array.isArray(data.bulkInquiries)) bulkInquiries = data.bulkInquiries;
       if (data.lastOrderId) lastOrderId = data.lastOrderId;
+      if (data.lastBulkInquiryId) lastBulkInquiryId = data.lastBulkInquiryId;
       await persistStore();
+
     }
 
     function setLastOrderId(orderId) {

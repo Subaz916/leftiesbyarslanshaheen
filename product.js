@@ -770,6 +770,14 @@
 
     let pdpInitialized = false;
 
+    function updatePDPSearchMetadata(product) {
+      document.title = `${product.name} | Lefties by Arslan Shaheen`;
+      const description = document.querySelector('meta[name="description"]');
+      if (description) description.setAttribute("content", `${product.name} by Lefties by Arslan Shaheen. View details, sizes, price, and COD delivery options.`);
+      const canonical = document.querySelector('link[rel="canonical"]');
+      if (canonical) canonical.href = getPDPProductUrl(product);
+    }
+
     function initPDPPage() {
       const product = findProduct(new URLSearchParams(window.location.search).get("id"));
       if (!product) {
@@ -801,6 +809,7 @@
       });
 
       Object.assign(pdpState, { product, selectedImageIdx: 0, selectedAgeIdx: 0, qty: 1 });
+      updatePDPSearchMetadata(product);
       trackProductView(product);
 
       document.getElementById("pdp-breadcrumb-cat").textContent = product.category;

@@ -93,6 +93,304 @@
       });
     }
 
+    const pdpSharePreviewState = { url: "", filename: "", text: "" };
+
+    function getPDPShareImageSource(product) {
+      return product.images[pdpState.selectedImageIdx] || product.images[0] || "";
+    }
+
+    function getPDPSizeAgeLabels(product) {
+      return (product.ageVariants || []).map((variant) => String(variant.label || "").trim()).filter(Boolean);
+    }
+
+    function buildPDPWhatsAppText(product) {
+      const labels = getPDPSizeAgeLabels(product);
+      const comparePrice = Number(product.comparePrice) || 0;
+      const details = String(product.description || "").trim();
+      const shortDetails = details.length > 160 ? details.slice(0, 157) + "..." : details;
+      const lines = [
+        "*LEFTIES BRAND*",
+        "*ARSLAN SHAHEEN*",
+        "",
+        "*PRODUCT*",
+        String(product.name || ""),
+        ""
+      ];
+      if (shortDetails) lines.push("*DETAILS*", shortDetails, "");
+      lines.push(`*PRICE* ${formatPKR(product.basePrice)}`);
+      if (comparePrice > Number(product.basePrice)) lines.push(`Old price: ${formatPKR(comparePrice)}`);
+      lines.push("", `*CATEGORY* ${product.category}`, `*SKU* ${product.sku}`, "", "*AVAILABLE SIZES OR AGES*");
+      lines.push(labels.length ? labels.join("  |  ") : "Ready stock");
+      lines.push("", "*PAYMENT*", "Cash on Delivery available", "", "*ORDER HERE*", getPDPProductUrl(product));
+      return lines.join("\n");
+    }
+
+    function loadPDPShareImage(src) {
+      return new Promise((resolve) => {
+        if (!src) { resolve(null); return; }
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function drawPDPRoundedRect(ctx, x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + width, y, x + width, y + height, r);
+      ctx.arcTo(x + width, y + height, x, y + height, r);
+      ctx.arcTo(x, y + height, x, y, r);
+      ctx.arcTo(x, y, x + width, y, r);
+      ctx.closePath();
+    }
+
+    function drawPDPWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+      const lines = [];
+      let current = "";
+      words.forEach((word) => {
+        const test = current ? current + " " + word : word;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = test;
+        }
+      });
+      if (current) lines.push(current);
+      const visible = lines.slice(0, maxLines);
+      if (lines.length > maxLines && visible.length) {
+        let last = visible[visible.length - 1];
+        while (last.length && ctx.measureText(last + "...").width > maxWidth) last = last.slice(0, -1);
+        visible[visible.length - 1] = last + "...";
+      }
+      visible.forEach((line, idx) => ctx.fillText(line, x, y + idx * lineHeight));
+      return y + visible.length * lineHeight;
+    }
+
+    function drawPDPLabels(ctx, labels, x, y, maxWidth) {
+      ctx.font = "600 24px Inter, Arial, sans-serif";
+      ctx.textBaseline = "alphabetic";
+      let cursorX = x;
+      let cursorY = y;
+      const gap = 12;
+      const height = 44;
+      labels.forEach((label) => {
+        const width = Math.min(maxWidth, Math.ceil(ctx.measureText(label).width) + 34);
+        if (cursorX + width > x + maxWidth) {
+          cursorX = x;
+          cursorY += height + gap;
+        }
+        drawPDPRoundedRect(ctx, cursorX, cursorY, width, height, 22);
+        ctx.fillStyle = "#F2EFE9";
+        ctx.fill();
+        ctx.fillStyle = "#141414";
+        ctx.fillText(label, cursorX + 17, cursorY + 29);
+        cursorX += width + gap;
+      });
+      return cursorY + height;
+    }
+
+    async function createPDPShareBlob(product) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Image generation failed.");
+
+      ctx.fillStyle = "#FAF9F6";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#141414";
+      ctx.fillRect(0, 0, canvas.width, 220);
+      ctx.fillStyle = "#FAF9F6";
+      ctx.font = "700 54px Georgia, serif";
+      ctx.fillText("LEFTIES BRAND", 70, 100);
+      ctx.fillStyle = "#C85A32";
+      ctx.font = "700 24px Inter, Arial, sans-serif";
+      ctx.fillText("ARSLAN SHAHEEN", 72, 146);
+
+      const image = await loadPDPShareImage(getPDPShareImageSource(product));
+      const boxX = 70;
+      const boxY = 270;
+      const boxW = 940;
+      const boxH = 930;
+      drawPDPRoundedRect(ctx, boxX, boxY, boxW, boxH, 42);
+      ctx.fillStyle = "#F2EFE9";
+      ctx.fill();
+      if (image) {
+        ctx.save();
+        drawPDPRoundedRect(ctx, boxX, boxY, boxW, boxH, 42);
+        ctx.clip();
+        const imageRatio = image.width / image.height;
+        const boxRatio = boxW / boxH;
+        let sx = 0;
+        let sy = 0;
+        let sw = image.width;
+        let sh = image.height;
+        if (imageRatio > boxRatio) {
+          sh = image.height;
+          sw = sh * boxRatio;
+          sx = (image.width - sw) / 2;
+        } else {
+          sw = image.width;
+          sh = sw / boxRatio;
+          sy = (image.height - sh) / 2;
+        }
+        ctx.drawImage(image, sx, sy, sw, sh, boxX, boxY, boxW, boxH);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#5C5A55";
+        ctx.font = "600 30px Inter, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Product image unavailable", boxX + boxW / 2, boxY + boxH / 2);
+        ctx.textAlign = "left";
+      }
+
+      let y = 1300;
+      ctx.fillStyle = "#141414";
+      ctx.font = "700 48px Georgia, serif";
+      y = drawPDPWrappedText(ctx, String(product.name || "").toUpperCase(), 70, y, 940, 58, 2);
+      ctx.fillStyle = "#141414";
+      ctx.font = "700 46px Inter, Arial, sans-serif";
+      ctx.fillText(`Price: ${formatPKR(product.basePrice)}`, 70, y + 60);
+      const comparePrice = Number(product.comparePrice) || 0;
+      if (comparePrice > Number(product.basePrice)) {
+        ctx.fillStyle = "#5C5A55";
+        ctx.font = "500 30px Inter, Arial, sans-serif";
+        ctx.fillText(`Old price: ${formatPKR(comparePrice)}`, 70, y + 110);
+      }
+      ctx.fillStyle = "#141414";
+      ctx.font = "700 24px Inter, Arial, sans-serif";
+      ctx.fillText("AVAILABLE SIZES OR AGES", 70, y + 165);
+      ctx.fillStyle = "#141414";
+      drawPDPLabels(ctx, getPDPSizeAgeLabels(product), 70, y + 190, 940);
+
+      ctx.fillStyle = "#C85A32";
+      ctx.font = "700 26px Inter, Arial, sans-serif";
+      ctx.fillText("CASH ON DELIVERY AVAILABLE", 70, 1810);
+      ctx.fillStyle = "#141414";
+      ctx.font = "600 22px Inter, Arial, sans-serif";
+      drawPDPWrappedText(ctx, getPDPProductUrl(product), 70, 1855, 940, 30, 2);
+
+      return new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Image generation failed.")), "image/png");
+      });
+    }
+
+    function pdpBlobToFile(blob, filename) {
+      if (typeof File !== "function") return null;
+      return new File([blob], filename, { type: blob.type || "image/png" });
+    }
+
+    function downloadPDPBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function closePDPSharePreview() {
+      const modal = document.getElementById("pdp-share-modal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      if (pdpSharePreviewState.url) URL.revokeObjectURL(pdpSharePreviewState.url);
+      pdpSharePreviewState.url = "";
+    }
+
+    function openPDPSharePreview(product, blob, text, filename) {
+      const modal = document.getElementById("pdp-share-modal");
+      const preview = document.getElementById("pdp-share-preview-img");
+      const textArea = document.getElementById("pdp-share-text");
+      const downloadBtn = document.getElementById("pdp-share-download-btn");
+      const nativeBtn = document.getElementById("pdp-share-native-btn");
+      const whatsappLink = document.getElementById("pdp-share-whatsapp-link");
+      const copyBtn = document.getElementById("pdp-share-copy-text-btn");
+      const closeBtn = document.getElementById("pdp-share-close-btn");
+      if (!modal || !preview || !textArea || !downloadBtn || !nativeBtn || !whatsappLink || !copyBtn || !closeBtn) return;
+
+      closePDPSharePreview();
+      const previewUrl = URL.createObjectURL(blob);
+      pdpSharePreviewState = { url: previewUrl, filename, text };
+      preview.src = previewUrl;
+      textArea.value = text;
+      whatsappLink.href = "https://wa.me/?text=" + encodeURIComponent(text);
+
+      const file = pdpBlobToFile(blob, filename);
+      const canShareFile = Boolean(file && typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file], text }));
+      nativeBtn.classList.toggle("hidden", !canShareFile);
+      nativeBtn.onclick = async () => {
+        try {
+          await navigator.share({ files: [file], title: product.name, text });
+          closePDPSharePreview();
+        } catch (error) {
+          if (!error || error.name !== "AbortError") showToast("Sharing failed. Use Download Image and Open WhatsApp.");
+        }
+      };
+      downloadBtn.onclick = () => downloadPDPBlob(blob, filename);
+      copyBtn.onclick = async () => {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            textArea.focus();
+            textArea.select();
+            if (!document.execCommand("copy")) throw new Error("Copy command failed");
+          }
+          showToast("WhatsApp text copied.");
+        } catch (error) {
+          textArea.focus();
+          textArea.select();
+          showToast("Copy failed. Select the text and copy it.");
+        }
+      };
+      closeBtn.onclick = closePDPSharePreview;
+      modal.onclick = (event) => { if (event.target === modal) closePDPSharePreview(); };
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function setupPDPWhatsAppShare(product) {
+      const button = document.getElementById("pdp-whatsapp-btn");
+      if (!button) return;
+      button.addEventListener("click", async () => {
+        const original = button.innerHTML;
+        button.disabled = true;
+        button.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Preparing';
+        const text = buildPDPWhatsAppText(product);
+        try {
+          const blob = await createPDPShareBlob(product);
+          const filename = `lefties-product-${product.id}.png`;
+          const file = pdpBlobToFile(blob, filename);
+          if (file && typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file], text })) {
+            try {
+              await navigator.share({ files: [file], title: product.name, text });
+              showToast("Product image and text ready for WhatsApp.");
+            } catch (error) {
+              if (!error || error.name !== "AbortError") throw error;
+            }
+          } else {
+            downloadPDPBlob(blob, filename);
+            openPDPSharePreview(product, blob, text, filename);
+            showToast("Image downloaded. Open WhatsApp and attach it.");
+          }
+        } catch (error) {
+          window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+          showToast("WhatsApp opened with product text.");
+        } finally {
+          button.disabled = false;
+          button.innerHTML = original;
+        }
+      });
+    }
+
     const pdpReviewState = { eligibleOrder: null, images: [], rating: 5 };
 
     function renderPDPReviews() {
@@ -392,6 +690,7 @@
       }
 
       setupPDPCopyUrl(product);
+      setupPDPWhatsAppShare(product);
       renderPDPGallery();
       renderPDPVariantsAndPricing();
       renderPDPReviews();

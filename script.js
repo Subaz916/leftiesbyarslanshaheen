@@ -212,9 +212,8 @@
               { label: "My Orders", href: "orders.html" },
               { label: "Track COD Order", href: "track-order.html" },
               { label: "B2B Bulk Order", href: "bulk-order.html" },
+              { label: "Privacy & Policy", href: "privacy-policy.html" }
 
-              { label: "Privacy Policy", href: "#home" },
-              { label: "7-Day Exchange Policy", href: "#home" }
             ]
           }
         ]

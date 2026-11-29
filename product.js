@@ -55,7 +55,7 @@
       document.getElementById("pdp-dynamic-price").textContent = formatPKR(unitPrice);
       document.getElementById("pdp-compare-price").textContent = formatPKR(product.comparePrice + totalDelta);
       document.getElementById("pdp-qty-val").textContent = qty;
-      document.getElementById("pdp-add-to-bag-btn").textContent = `Add to Bag — ${formatPKR(unitPrice * qty)}`;
+      document.getElementById("pdp-add-to-bag-btn").textContent = `Add to Cart — ${formatPKR(unitPrice * qty)}`;
     }
 
     const pdpReviewState = { eligibleOrder: null, images: [], rating: 5 };

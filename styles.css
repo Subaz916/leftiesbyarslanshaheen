@@ -1450,6 +1450,380 @@
       }
     }
 
+    body[data-page="privacy-policy"] {
+      overflow-x: hidden;
+    }
+
+    body[data-page="privacy-policy"] .policy-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 60;
+      width: 0;
+      height: 3px;
+      border-radius: 0 999px 999px 0;
+      background: linear-gradient(90deg, #C85A32, #A84622, #141414);
+      transition: width 0.18s ease-out;
+    }
+
+    body[data-page="privacy-policy"] .policy-grid-bg {
+      background-image:
+        linear-gradient(rgba(20, 20, 20, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(20, 20, 20, 0.045) 1px, transparent 1px);
+      background-size: 46px 46px;
+      -webkit-mask-image: linear-gradient(to bottom, black, transparent 88%);
+      mask-image: linear-gradient(to bottom, black, transparent 88%);
+    }
+
+    body[data-page="privacy-policy"] .policy-hero::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(200, 90, 50, 0.35), transparent);
+    }
+
+    body[data-page="privacy-policy"] .policy-orb {
+      position: absolute;
+      border-radius: 999px;
+      pointer-events: none;
+      filter: blur(4px);
+      animation: policyDrift 12s ease-in-out infinite alternate;
+    }
+
+    body[data-page="privacy-policy"] .policy-orb-one {
+      width: 300px;
+      height: 300px;
+      top: 8%;
+      right: 4%;
+      background: radial-gradient(circle at 35% 35%, rgba(200, 90, 50, 0.16), transparent 68%);
+    }
+
+    body[data-page="privacy-policy"] .policy-orb-two {
+      width: 260px;
+      height: 260px;
+      bottom: 4%;
+      left: 2%;
+      background: radial-gradient(circle at 50% 50%, rgba(20, 20, 20, 0.1), transparent 70%);
+      animation-delay: -5s;
+    }
+
+    body[data-page="privacy-policy"] .policy-hero-badge {
+      animation: policyRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    body[data-page="privacy-policy"] .policy-hero-title {
+      animation: policyRise 0.9s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    body[data-page="privacy-policy"] .policy-hero-lead {
+      animation: policyRise 0.9s 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    body[data-page="privacy-policy"] .policy-stat {
+      animation: policyRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    body[data-page="privacy-policy"] .policy-stat:nth-child(2) { animation-delay: 0.24s; }
+    body[data-page="privacy-policy"] .policy-stat:nth-child(3) { animation-delay: 0.32s; }
+
+    body[data-page="privacy-policy"] .policy-stat:hover {
+      transform: translateY(-5px);
+      border-color: rgba(200, 90, 50, 0.45);
+      box-shadow: 0 16px 32px rgba(20, 20, 20, 0.1);
+    }
+
+    body[data-page="privacy-policy"] .policy-primary-btn,
+    body[data-page="privacy-policy"] .policy-secondary-btn {
+      transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+      animation: policyRise 0.8s 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    body[data-page="privacy-policy"] .policy-secondary-btn {
+      animation-delay: 0.28s;
+    }
+
+    body[data-page="privacy-policy"] .policy-primary-btn:hover,
+    body[data-page="privacy-policy"] .policy-secondary-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(20, 20, 20, 0.16);
+    }
+
+    body[data-page="privacy-policy"] .policy-primary-btn:hover {
+      background: #C85A32;
+    }
+
+    body[data-page="privacy-policy"] .policy-visual {
+      perspective: 1000px;
+      animation: policyRise 1s 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    body[data-page="privacy-policy"] .policy-orbit-ring {
+      position: absolute;
+      border: 1px solid rgba(200, 90, 50, 0.28);
+      border-radius: 999px;
+      animation: policySpin 22s linear infinite;
+    }
+
+    body[data-page="privacy-policy"] .policy-orbit-ring::after {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #C85A32;
+      box-shadow: 0 0 0 6px rgba(200, 90, 50, 0.12), 0 0 18px rgba(200, 90, 50, 0.55);
+    }
+
+    body[data-page="privacy-policy"] .policy-orbit-ring-one {
+      inset: 8px;
+    }
+
+    body[data-page="privacy-policy"] .policy-orbit-ring-two {
+      inset: 44px;
+      border-color: rgba(20, 20, 20, 0.14);
+      animation-direction: reverse;
+      animation-duration: 16s;
+    }
+
+    body[data-page="privacy-policy"] .policy-shield-card {
+      transform: rotateY(-7deg) rotateX(3deg);
+      transform-style: preserve-3d;
+      animation: policyFloat 6s ease-in-out infinite;
+    }
+
+    body[data-page="privacy-policy"] .policy-shield-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 20%, rgba(200, 90, 50, 0.22), transparent 55%);
+      pointer-events: none;
+    }
+
+    body[data-page="privacy-policy"] .policy-shield-core {
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(145deg, #C85A32, #A84622);
+      box-shadow: 0 18px 40px rgba(200, 90, 50, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      animation: policyCorePulse 3.4s ease-in-out infinite;
+    }
+
+    body[data-page="privacy-policy"] .policy-shield-pulse {
+      position: absolute;
+      inset: 52px;
+      border: 1px solid rgba(200, 90, 50, 0.45);
+      border-radius: 1.8rem;
+      animation: policyPulse 3s ease-out infinite;
+      pointer-events: none;
+    }
+
+    body[data-page="privacy-policy"] .policy-float-badge {
+      position: absolute;
+      z-index: 2;
+      animation: policyBob 5s ease-in-out infinite;
+    }
+
+    body[data-page="privacy-policy"] .policy-float-badge-one { top: 13%; left: -4%; }
+    body[data-page="privacy-policy"] .policy-float-badge-two { top: 43%; right: -6%; animation-delay: -1.7s; }
+    body[data-page="privacy-policy"] .policy-float-badge-three { bottom: 12%; left: 2%; animation-delay: -3.2s; }
+
+    body[data-page="privacy-policy"] .policy-nav a.is-active {
+      color: #141414;
+      background: #F2EFE9;
+      box-shadow: inset 3px 0 0 #C85A32;
+    }
+
+    body[data-page="privacy-policy"] .policy-nav a:hover i {
+      color: #C85A32;
+      transform: rotate(-8deg);
+    }
+
+    body[data-page="privacy-policy"] .policy-nav a i {
+      transition: transform 0.3s ease, color 0.3s ease;
+    }
+
+    body[data-page="privacy-policy"] .policy-help-card {
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    body[data-page="privacy-policy"] .policy-help-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 36px rgba(20, 20, 20, 0.2);
+    }
+
+    body[data-page="privacy-policy"] .policy-timeline {
+      position: relative;
+    }
+
+    body[data-page="privacy-policy"] .policy-timeline::before {
+      content: "";
+      position: absolute;
+      top: 28px;
+      bottom: 28px;
+      left: 29px;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, rgba(200, 90, 50, 0.45), transparent);
+    }
+
+    body[data-page="privacy-policy"] .policy-card {
+      position: relative;
+      z-index: 1;
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+    }
+
+    body[data-page="privacy-policy"] .policy-card.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    body[data-page="privacy-policy"] .policy-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(200, 90, 50, 0.32);
+      box-shadow: 0 20px 45px rgba(20, 20, 20, 0.09);
+    }
+
+    body[data-page="privacy-policy"] .policy-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(200, 90, 50, 0.08), transparent 38%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    body[data-page="privacy-policy"] .policy-card:hover::after {
+      opacity: 1;
+    }
+
+    body[data-page="privacy-policy"] .policy-card-icon {
+      position: relative;
+      z-index: 1;
+      transition: transform 0.4s ease, background-color 0.4s ease;
+    }
+
+    body[data-page="privacy-policy"] .policy-card:hover .policy-card-icon {
+      transform: rotate(-7deg) scale(1.08);
+      background: rgba(200, 90, 50, 0.14);
+    }
+
+    body[data-page="privacy-policy"] .policy-index {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #C85A32;
+      margin-bottom: 8px;
+    }
+
+    body[data-page="privacy-policy"] .policy-list-item {
+      padding: 8px 10px;
+      border-radius: 12px;
+      transition: background-color 0.3s ease, transform 0.3s ease;
+    }
+
+    body[data-page="privacy-policy"] .policy-list-item:hover {
+      background: rgba(242, 239, 233, 0.75);
+      transform: translateX(3px);
+    }
+
+    body[data-page="privacy-policy"] .policy-contact {
+      background: linear-gradient(130deg, #141414 0%, #1c1a18 55%, #2a1711 100%);
+    }
+
+    body[data-page="privacy-policy"] .policy-contact::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(115deg, transparent 40%, rgba(200, 90, 50, 0.2) 50%, transparent 60%);
+      animation: policySheen 9s linear infinite;
+      pointer-events: none;
+    }
+
+    body[data-page="privacy-policy"] .policy-contact-icon {
+      background: linear-gradient(145deg, #C85A32, #A84622);
+      box-shadow: 0 16px 40px rgba(200, 90, 50, 0.35);
+      animation: policyFloat 5s ease-in-out infinite;
+    }
+
+    body[data-page="privacy-policy"] .policy-to-top {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px) scale(0.92);
+      transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.3s ease;
+    }
+
+    body[data-page="privacy-policy"] .policy-to-top.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    body[data-page="privacy-policy"] .policy-to-top:hover {
+      background: #C85A32;
+    }
+
+    @keyframes policyRise {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes policyDrift {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(18px, -22px, 0) scale(1.08); }
+    }
+
+    @keyframes policySpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes policyFloat {
+      0%, 100% { transform: translateY(0) rotateY(-7deg) rotateX(3deg); }
+      50% { transform: translateY(-10px) rotateY(-4deg) rotateX(2deg); }
+    }
+
+    @keyframes policyCorePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    @keyframes policyPulse {
+      0% { opacity: 0.7; transform: scale(0.9); }
+      100% { opacity: 0; transform: scale(1.22); }
+    }
+
+    @keyframes policyBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+
+    @keyframes policySheen {
+      from { transform: translateX(-24%); }
+      to { transform: translateX(24%); }
+    }
+
+    @media (max-width: 640px) {
+      body[data-page="privacy-policy"] .policy-timeline::before {
+        left: 24px;
+      }
+
+      body[data-page="privacy-policy"] .policy-card {
+        padding-left: 22px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       #site-preloader {
         transition: none;
@@ -1457,5 +1831,18 @@
 
       .site-preloader-ring {
         animation-duration: 1.6s;
+      }
+
+      body[data-page="privacy-policy"] *,
+      body[data-page="privacy-policy"] *::before,
+      body[data-page="privacy-policy"] *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+
+      body[data-page="privacy-policy"] .policy-card {
+        opacity: 1;
+        transform: none;
       }
     }

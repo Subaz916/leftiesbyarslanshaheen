@@ -1,6 +1,0 @@
-{
-  "rewrites": [
-    { "source": "/p", "destination": "/api/product-preview" },
-    { "source": "/p/", "destination": "/api/product-preview" }
-  ]
-}

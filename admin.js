@@ -551,6 +551,44 @@
       ];
     }
 
+    function randomIntInRange(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function isKidsBulkCategory(category) {
+      return /kid|child|baby/i.test(String(category || ""));
+    }
+
+    function isMenBulkCategory(category) {
+      return /men|male|gents/i.test(String(category || ""));
+    }
+
+    function bulkAgeVariantsForCategory(category) {
+      if (isKidsBulkCategory(category)) {
+        return Array.from({ length: 12 }, (_, index) => {
+          const age = index + 1;
+          return {
+            label: `${age} ${age === 1 ? "Year" : "Years"}`,
+            delta: 0,
+            code: `${age}Y`
+          };
+        });
+      }
+      if (isMenBulkCategory(category)) {
+        return [
+          { label: "Medium-XL", delta: 0, code: "MXL" },
+          { label: "Double-XL", delta: 0, code: "DXL" }
+        ];
+      }
+      return defaultAgeVariants();
+    }
+
+    function bulkComparePriceForCategory(category, basePrice) {
+      if (isKidsBulkCategory(category)) return randomIntInRange(1700, 2400);
+      if (isMenBulkCategory(category)) return randomIntInRange(2000, 2500);
+      return basePrice;
+    }
+
     function renderVariantTable(kind, rows = []) {
       const body = document.getElementById(`admin-${kind}-rows-body`);
       if (!body) return;
@@ -747,7 +785,7 @@
             category,
             sku: `BULK-${id}`,
             basePrice: price,
-            comparePrice: price,
+            comparePrice: bulkComparePriceForCategory(category, price),
             badge: "NEW",
             featured: false,
             isNew: true,
@@ -755,7 +793,7 @@
             images: [image],
             description: `${category} bulk upload.`,
             productInfo: { craftText: "", craftPoints: [], sizeRows: [], codText: "", exchangeText: "" },
-            ageVariants: defaultAgeVariants()
+            ageVariants: bulkAgeVariantsForCategory(category)
           });
         });
         saveProducts(next);

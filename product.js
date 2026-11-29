@@ -194,6 +194,39 @@
       return cursorY + height;
     }
 
+    function drawPDPTrackedText(ctx, text, x, y, spacing) {
+      let cursorX = x;
+      String(text || "").split("").forEach((char) => {
+        ctx.fillText(char, cursorX, y);
+        cursorX += ctx.measureText(char).width + spacing;
+      });
+      return cursorX;
+    }
+
+    function drawPDPSoftCard(ctx, x, y, width, height, radius) {
+      ctx.save();
+      ctx.shadowColor = "rgba(20, 20, 20, 0.16)";
+      ctx.shadowBlur = 34;
+      ctx.shadowOffsetY = 14;
+      drawPDPRoundedRect(ctx, x, y, width, height, radius);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPDPPill(ctx, text, x, y, background, color) {
+      const label = String(text || "").toUpperCase();
+      ctx.font = "700 20px Inter, Arial, sans-serif";
+      const width = Math.ceil(ctx.measureText(label).width) + 34;
+      const height = 42;
+      drawPDPRoundedRect(ctx, x, y, width, height, height / 2);
+      ctx.fillStyle = background;
+      ctx.fill();
+      ctx.fillStyle = color;
+      ctx.fillText(label, x + 17, y + 28);
+      return x + width;
+    }
+
     async function createPDPShareBlob(product) {
       const canvas = document.createElement("canvas");
       canvas.width = 1080;
@@ -201,28 +234,48 @@
       const ctx = canvas.getContext("2d");
       if (!ctx) throw new Error("Image generation failed.");
 
-      ctx.fillStyle = "#FAF9F6";
+      const background = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      background.addColorStop(0, "#FAF9F6");
+      background.addColorStop(0.58, "#F5F0E8");
+      background.addColorStop(1, "#EDE4D8");
+      ctx.fillStyle = background;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#141414";
-      ctx.fillRect(0, 0, canvas.width, 220);
-      ctx.fillStyle = "#FAF9F6";
-      ctx.font = "700 54px Georgia, serif";
-      ctx.fillText("LEFTIES BRAND", 70, 100);
-      ctx.fillStyle = "#C85A32";
-      ctx.font = "700 24px Inter, Arial, sans-serif";
-      ctx.fillText("ARSLAN SHAHEEN", 72, 146);
+      ctx.save();
+      ctx.globalAlpha = 0.2;
+      ctx.fillStyle = "#E3CDB8";
+      ctx.beginPath();
+      ctx.arc(980, 420, 250, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#D8C4AF";
+      ctx.beginPath();
+      ctx.arc(90, 1520, 220, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
 
+      ctx.fillStyle = "#141414";
+      ctx.fillRect(0, 0, canvas.width, 250);
+      ctx.fillStyle = "#C85A32";
+      ctx.fillRect(70, 176, 86, 6);
+      ctx.fillStyle = "#FAF9F6";
+      ctx.font = "700 52px Georgia, serif";
+      drawPDPTrackedText(ctx, "LEFTIES BRAND", 70, 104, 5);
+      ctx.fillStyle = "#C85A32";
+      ctx.font = "700 22px Inter, Arial, sans-serif";
+      drawPDPTrackedText(ctx, "ARSLAN SHAHEEN", 72, 155, 3);
+      drawPDPPill(ctx, product.inStock === false ? "Out of stock" : "COD available", 800, 74, "#C85A32", "#FFFFFF");
+
+      drawPDPSoftCard(ctx, 64, 292, 952, 810, 46);
       const image = await loadPDPShareImage(getPDPShareImageSource(product));
-      const boxX = 70;
-      const boxY = 270;
-      const boxW = 940;
-      const boxH = 930;
-      drawPDPRoundedRect(ctx, boxX, boxY, boxW, boxH, 42);
+      const boxX = 84;
+      const boxY = 312;
+      const boxW = 912;
+      const boxH = 770;
+      drawPDPRoundedRect(ctx, boxX, boxY, boxW, boxH, 36);
       ctx.fillStyle = "#F2EFE9";
       ctx.fill();
       if (image) {
         ctx.save();
-        drawPDPRoundedRect(ctx, boxX, boxY, boxW, boxH, 42);
+        drawPDPRoundedRect(ctx, boxX, boxY, boxW, boxH, 36);
         ctx.clip();
         const imageRatio = image.width / image.height;
         const boxRatio = boxW / boxH;
@@ -240,6 +293,11 @@
           sy = (image.height - sh) / 2;
         }
         ctx.drawImage(image, sx, sy, sw, sh, boxX, boxY, boxW, boxH);
+        const shade = ctx.createLinearGradient(0, boxY + boxH - 230, 0, boxY + boxH);
+        shade.addColorStop(0, "rgba(20, 20, 20, 0)");
+        shade.addColorStop(1, "rgba(20, 20, 20, 0.58)");
+        ctx.fillStyle = shade;
+        ctx.fillRect(boxX, boxY + boxH - 230, boxW, 230);
         ctx.restore();
       } else {
         ctx.fillStyle = "#5C5A55";
@@ -248,32 +306,71 @@
         ctx.fillText("Product image unavailable", boxX + boxW / 2, boxY + boxH / 2);
         ctx.textAlign = "left";
       }
+      ctx.font = "700 20px Inter, Arial, sans-serif";
+      const skuLabel = String(product.sku || `LB-${product.id}`);
+      const skuWidth = Math.ceil(ctx.measureText(skuLabel.toUpperCase()).width) + 34;
+      drawPDPPill(ctx, product.category || "Collection", boxX + 24, boxY + 24, "rgba(250, 249, 246, 0.94)", "#141414");
+      drawPDPPill(ctx, skuLabel, boxX + boxW - skuWidth - 24, boxY + 24, "rgba(20, 20, 20, 0.78)", "#FFFFFF");
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "700 22px Inter, Arial, sans-serif";
+      drawPDPTrackedText(ctx, "SELECTED PIECE", boxX + 28, boxY + boxH - 30, 2);
 
-      let y = 1300;
+      drawPDPSoftCard(ctx, 64, 1128, 952, 414, 42);
+      drawPDPPill(ctx, "Lefties Originals", 94, 1158, "#F2EFE9", "#141414");
       ctx.fillStyle = "#141414";
-      ctx.font = "700 48px Georgia, serif";
-      y = drawPDPWrappedText(ctx, String(product.name || "").toUpperCase(), 70, y, 940, 58, 2);
+      ctx.font = "700 46px Georgia, serif";
+      let y = drawPDPWrappedText(ctx, String(product.name || "").toUpperCase(), 94, 1246, 820, 54, 2);
+      const details = String(product.description || "").trim();
+      const shortDetails = details.length > 150 ? details.slice(0, 147) + "..." : details;
+      if (shortDetails) {
+        ctx.fillStyle = "#5C5A55";
+        ctx.font = "500 24px Inter, Arial, sans-serif";
+        y = drawPDPWrappedText(ctx, shortDetails, 94, Math.min(y + 28, 1390), 820, 30, 2);
+      }
+      ctx.fillStyle = "#C85A32";
+      ctx.font = "700 20px Inter, Arial, sans-serif";
+      drawPDPTrackedText(ctx, "PRICE", 94, 1480, 2);
       ctx.fillStyle = "#141414";
-      ctx.font = "700 46px Inter, Arial, sans-serif";
-      ctx.fillText(`Price: ${formatPKR(product.basePrice)}`, 70, y + 60);
+      ctx.font = "700 50px Inter, Arial, sans-serif";
+      ctx.fillText(formatPKR(product.basePrice), 94, 1525);
       const comparePrice = Number(product.comparePrice) || 0;
       if (comparePrice > Number(product.basePrice)) {
         ctx.fillStyle = "#5C5A55";
-        ctx.font = "500 30px Inter, Arial, sans-serif";
-        ctx.fillText(`Old price: ${formatPKR(comparePrice)}`, 70, y + 110);
+        ctx.font = "500 26px Inter, Arial, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(`Was ${formatPKR(comparePrice)}`, 986, 1522);
+        ctx.textAlign = "left";
       }
+
+      ctx.save();
+      ctx.shadowColor = "rgba(20, 20, 20, 0.22)";
+      ctx.shadowBlur = 30;
+      ctx.shadowOffsetY = 12;
+      drawPDPRoundedRect(ctx, 64, 1562, 952, 258, 42);
       ctx.fillStyle = "#141414";
-      ctx.font = "700 24px Inter, Arial, sans-serif";
-      ctx.fillText("AVAILABLE SIZES OR AGES", 70, y + 165);
-      ctx.fillStyle = "#141414";
-      drawPDPLabels(ctx, getPDPSizeAgeLabels(product), 70, y + 190, 940);
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = "#FAF9F6";
+      ctx.font = "700 22px Inter, Arial, sans-serif";
+      drawPDPTrackedText(ctx, "AVAILABLE SIZES OR AGES", 94, 1614, 2);
+      ctx.fillStyle = "#C85A32";
+      ctx.fillRect(94, 1630, 86, 4);
+      const labels = getPDPSizeAgeLabels(product);
+      if (labels.length) {
+        drawPDPLabels(ctx, labels, 94, 1660, 884);
+      } else {
+        ctx.fillStyle = "#FAF9F6";
+        ctx.font = "600 28px Inter, Arial, sans-serif";
+        ctx.fillText("Ready stock", 94, 1712);
+      }
 
       ctx.fillStyle = "#C85A32";
-      ctx.font = "700 26px Inter, Arial, sans-serif";
-      ctx.fillText("CASH ON DELIVERY AVAILABLE", 70, 1810);
-      ctx.fillStyle = "#141414";
-      ctx.font = "600 22px Inter, Arial, sans-serif";
-      drawPDPWrappedText(ctx, getPDPProductUrl(product), 70, 1855, 940, 30, 2);
+      ctx.fillRect(0, 1830, canvas.width, 90);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "700 22px Inter, Arial, sans-serif";
+      drawPDPTrackedText(ctx, "CASH ON DELIVERY AVAILABLE", 70, 1871, 2);
+      ctx.font = "600 16px Inter, Arial, sans-serif";
+      drawPDPWrappedText(ctx, getPDPProductUrl(product), 70, 1902, 940, 20, 1);
 
       return new Promise((resolve, reject) => {
         canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Image generation failed.")), "image/png");

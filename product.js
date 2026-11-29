@@ -464,21 +464,24 @@
       const previewLink = document.getElementById("pdp-share-preview-link");
       const downloadBtn = document.getElementById("pdp-share-download-btn");
       const nativeBtn = document.getElementById("pdp-share-native-btn");
+      const whatsappLink = document.getElementById("pdp-share-whatsapp-link");
       const closeBtn = document.getElementById("pdp-share-close-btn");
-      if (!modal || !preview || !previewLink || !downloadBtn || !nativeBtn || !closeBtn) return;
+      if (!modal || !preview || !previewLink || !downloadBtn || !nativeBtn || !whatsappLink || !closeBtn) return;
 
       closePDPSharePreview();
       const previewUrl = URL.createObjectURL(blob);
+      const productUrl = getPDPProductUrl(product);
       pdpSharePreviewState = { url: previewUrl, filename };
       preview.src = previewUrl;
-      previewLink.href = getPDPProductUrl(product);
+      previewLink.href = productUrl;
+      whatsappLink.href = "https://wa.me/?text=" + encodeURIComponent(productUrl);
 
       const file = pdpBlobToFile(blob, filename);
-      const canShareFile = Boolean(file && typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] }));
+      const canShareFile = Boolean(file && typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file], text: productUrl }));
       nativeBtn.classList.toggle("hidden", !canShareFile);
       nativeBtn.onclick = async () => {
         try {
-          await navigator.share({ files: [file] });
+          await navigator.share({ files: [file], text: productUrl });
           closePDPSharePreview();
         } catch (error) {
           if (!error || error.name !== "AbortError") showToast("Sharing failed. Use Download Image.");
@@ -502,17 +505,18 @@
           const blob = await createPDPShareBlob(product);
           const filename = `lefties-product-${product.id}.png`;
           const file = pdpBlobToFile(blob, filename);
-          if (file && typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+          const productUrl = getPDPProductUrl(product);
+          if (file && typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file], text: productUrl })) {
             try {
-              await navigator.share({ files: [file] });
-              showToast("Product image ready for WhatsApp.");
+              await navigator.share({ files: [file], text: productUrl });
+              showToast("Product image and link ready for WhatsApp.");
             } catch (error) {
               if (!error || error.name !== "AbortError") throw error;
             }
           } else {
             downloadPDPBlob(blob, filename);
             openPDPSharePreview(product, blob, filename);
-            showToast("Image downloaded. Share it on WhatsApp.");
+            showToast("Image downloaded. Open WhatsApp with the product link.");
           }
         } catch (error) {
           showToast("Image generation failed.");

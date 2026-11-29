@@ -348,6 +348,8 @@
     let productReviews = [];
     let bulkInquiries = [];
     let lastBulkInquiryId = "";
+    let complaints = [];
+    let lastComplaintId = "";
     let onCartChanged = null;
 
 
@@ -573,6 +575,57 @@
       }).join(", ");
     }
 
+    function saveComplaints() {
+      persistStore();
+    }
+
+    function submitComplaint(data) {
+      const now = new Date();
+      const sequence = String(Date.now()).slice(-6);
+      const complaint = {
+        ...data,
+        id: `CMP-${now.getFullYear()}-${sequence}`,
+        complaintDate: now.toISOString(),
+        status: "New",
+        deviceId: getDeviceId()
+      };
+      complaints.unshift(complaint);
+      lastComplaintId = complaint.id;
+      saveComplaints();
+      return complaint;
+    }
+
+    function getMyComplaints() {
+      const deviceId = getDeviceId();
+      return complaints.filter((complaint) => complaint.deviceId === deviceId);
+    }
+
+    function adminSetComplaintStatus(id, status) {
+      const complaint = complaints.find((item) => item.id === id);
+      if (!complaint) return;
+      complaint.status = status;
+      saveComplaints();
+    }
+
+    function adminDeleteComplaint(id) {
+      if (!confirm("Delete this complaint?")) return;
+      const existed = complaints.some((item) => item.id === id);
+      complaints = complaints.filter((item) => item.id !== id);
+      saveComplaints();
+      if (typeof renderAllAdmin === "function") renderAllAdmin();
+      if (existed && typeof showToast === "function") showToast("Complaint deleted.");
+    }
+
+    function adminDeleteAllComplaints() {
+      if (!confirm("Delete all complaints?")) return;
+      const count = complaints.length;
+      complaints = [];
+      lastComplaintId = "";
+      saveComplaints();
+      if (typeof renderAllAdmin === "function") renderAllAdmin();
+      if (typeof showToast === "function") showToast(count ? `${count} complaints deleted.` : "No complaints to delete.");
+    }
+
     function getStoreStateSnapshot() {
 
       return {
@@ -582,8 +635,10 @@
         placedOrders,
         productReviews,
         bulkInquiries,
+        complaints,
         lastOrderId,
-        lastBulkInquiryId
+        lastBulkInquiryId,
+        lastComplaintId
 
       };
     }
@@ -623,8 +678,10 @@
       if (Array.isArray(data.placedOrders)) placedOrders = data.placedOrders;
       if (Array.isArray(data.productReviews)) productReviews = data.productReviews;
       if (Array.isArray(data.bulkInquiries)) bulkInquiries = data.bulkInquiries;
+      if (Array.isArray(data.complaints)) complaints = data.complaints;
       if (data.lastOrderId) lastOrderId = data.lastOrderId;
       if (data.lastBulkInquiryId) lastBulkInquiryId = data.lastBulkInquiryId;
+      if (data.lastComplaintId) lastComplaintId = data.lastComplaintId;
       adminPasswordHash = data.adminPasswordHash || adminPasswordHash || (await hashAdminPassword(DEFAULT_ADMIN_PASSWORD));
     }
 
@@ -653,8 +710,10 @@
       if (Array.isArray(data.placedOrders)) placedOrders = data.placedOrders;
       if (Array.isArray(data.productReviews)) productReviews = data.productReviews;
       if (Array.isArray(data.bulkInquiries)) bulkInquiries = data.bulkInquiries;
+      if (Array.isArray(data.complaints)) complaints = data.complaints;
       if (data.lastOrderId) lastOrderId = data.lastOrderId;
       if (data.lastBulkInquiryId) lastBulkInquiryId = data.lastBulkInquiryId;
+      if (data.lastComplaintId) lastComplaintId = data.lastComplaintId;
       await persistStore();
 
     }

@@ -2313,6 +2313,19 @@
       box-shadow: 0 12px 24px rgba(37, 211, 102, 0.25);
     }
 
+    body[data-page="lefi-ai"] [data-complaint-form] {
+      color: #141414;
+    }
+
+    body[data-page="lefi-ai"] .complaint-field {
+      background: #FFFFFF;
+      color: #141414;
+    }
+
+    body[data-page="lefi-ai"] .complaint-field::placeholder {
+      color: #5C5A55;
+    }
+
     @keyframes aiRise {
       from { opacity: 0; transform: translateY(18px); }
       to { opacity: 1; transform: translateY(0); }

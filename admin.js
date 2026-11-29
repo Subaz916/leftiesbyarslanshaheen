@@ -6,6 +6,15 @@
       showToast("Bucket upload failed. Run supabase-schema.sql in Supabase SQL Editor.");
     }
 
+    function safeExternalURL(value) {
+      try {
+        const url = new URL(String(value || ""));
+        return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+      } catch (error) {
+        return "";
+      }
+    }
+
     function dataURLToFile(dataURL, fallbackName = "image.webp") {
       const parts = String(dataURL).split(",");
       const meta = parts[0] || "";
@@ -687,6 +696,38 @@
         </div>`).join("") : '<p class="text-xs text-muted">No bulk inquiries yet.</p>';
     }
 
+    function renderComplaints() {
+      const host = document.getElementById("admin-complaints-list");
+      if (!host) return;
+      const filterEl = document.getElementById("admin-complaint-filter");
+      const filter = filterEl ? filterEl.value : "all";
+      const list = complaints.filter((complaint) => filter === "all" || (complaint.status || "New") === filter);
+      host.innerHTML = list.length ? list.map((complaint, idx) => `
+        <div class="admin-card bg-sand/60 p-4 sm:p-5 rounded-2xl border border-charcoal/10 space-y-3" style="animation-delay:${idx * 60}ms">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-mono text-sm font-bold text-terracotta">${escapeHTML(complaint.id)}</p>
+              <p class="text-xs text-muted">${escapeHTML(new Date(complaint.complaintDate).toLocaleString())} &bull; ${escapeHTML(complaint.type)}</p>
+              <p class="text-sm font-semibold">${escapeHTML(complaint.subject)}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="adminSetComplaintStatus('${complaint.id}', this.value)" class="px-3 py-2 text-xs bg-ivory border border-charcoal/15 rounded-xl">
+                ${["New", "In Review", "Resolved", "Closed"].map((status) => `<option value="${status}" ${(complaint.status || "New") === status ? "selected" : ""}>${status}</option>`).join("")}
+              </select>
+              <a href="https://wa.me/${normalizeWhatsAppNumber(complaint.phone)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-full bg-emerald-800 text-white text-[11px] font-semibold"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</a>
+              <button onclick="adminDeleteComplaint('${complaint.id}')" class="px-3 py-2 rounded-full bg-red-700 text-white text-[11px] font-semibold"><i class="fa-solid fa-trash mr-1"></i> Delete</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div><span class="font-semibold text-charcoal">Customer:</span> ${escapeHTML(complaint.fullName)}</div>
+            <div><span class="font-semibold text-charcoal">Phone:</span> ${escapeHTML(complaint.phone)}</div>
+            ${complaint.orderId ? `<div class="sm:col-span-2"><span class="font-semibold text-charcoal">Order ID:</span> ${escapeHTML(complaint.orderId)}</div>` : ""}
+            <div class="sm:col-span-2"><span class="font-semibold text-charcoal">Details:</span> ${escapeHTML(complaint.details)}</div>
+            ${safeExternalURL(complaint.photoUrl) ? `<div class="sm:col-span-2"><span class="font-semibold text-charcoal">Photo:</span> <a href="${escapeHTML(safeExternalURL(complaint.photoUrl))}" target="_blank" rel="noopener" class="text-terracotta underline">Open attachment</a></div>` : ""}
+          </div>
+        </div>`).join("") : '<p class="text-xs text-muted">No complaints match this filter.</p>';
+    }
+
     function openAdminProductForm() {
       document.getElementById("admin-product-form-wrap").classList.remove("hidden");
       smoothScrollToElement(document.getElementById("admin-product-form-wrap"), 24);
@@ -1308,6 +1349,7 @@
       renderDashboard();
       renderAdminOrders();
       renderBulkInquiries();
+      renderComplaints();
       renderAdminProducts();
       renderAdminCategories();
       renderAdminSections();
@@ -1346,6 +1388,8 @@
       document.getElementById("admin-order-filter").addEventListener("change", renderAdminOrders);
       document.getElementById("admin-delete-all-orders-btn").addEventListener("click", adminDeleteAllOrders);
       document.getElementById("admin-delete-all-bulk-btn").addEventListener("click", adminDeleteAllBulkInquiries);
+      document.getElementById("admin-complaint-filter").addEventListener("change", renderComplaints);
+      document.getElementById("admin-delete-all-complaints-btn").addEventListener("click", adminDeleteAllComplaints);
       document.getElementById("admin-delete-all-orders-data-btn").addEventListener("click", adminDeleteAllOrders);
       document.getElementById("admin-optimize-images-btn").addEventListener("click", optimizeStoreImages);
       document.getElementById("admin-migrate-images-btn").addEventListener("click", migrateStoreImagesToBucket);

@@ -104,6 +104,11 @@
           ["Owner will contact you with final bulk pricing.", "मालिक अंतिम थोक मूल्य के साथ आपसे संपर्क करेंगे।"],
           ["Inquiry submitted", "पूछताछ जमा"],
           ["Bulk request saved with booking reference.", "बुकिंग संदर्भ के साथ बल्क अनुरोध सहेजा गया।"],
+          ["Complaint Desk", "शिकायत डेस्क"],
+          ["Register Complaint", "शिकायत दर्ज करें"],
+          ["Open Complaint Form", "शिकायत फ़ॉर्म खोलें"],
+          ["Complaint registered with reference.", "संदर्भ के साथ शिकायत दर्ज की गई।"],
+          ["Your complaint is saved with the Lefties admin panel.", "आपकी शिकायत Lefties एडमिन पैनल में सहेजी गई है।"],
           ["Bulk desk received", "बल्क डेस्क को प्राप्त"],
           ["Request is visible to the Lefties bulk desk.", "अनुरोध Lefties बल्क डेस्क को दिख रहा है।"],
           ["Owner reviewing products", "मालिक उत्पादों की समीक्षा कर रहे हैं"],
@@ -598,6 +603,15 @@
         }
       }
 
+      function getMyComplaintsSafe() {
+        try {
+          if (typeof getMyComplaints !== "function") return [];
+          return getMyComplaints().slice();
+        } catch (error) {
+          return [];
+        }
+      }
+
       function updateSnapshot() {
         const orderCount = document.getElementById("ai-order-count");
         const bulkCount = document.getElementById("ai-bulk-count");
@@ -665,6 +679,102 @@
               Chat on WhatsApp
             </a>
           </div>`;
+      }
+
+      function complaintCard() {
+        return `
+          <div class="mt-4 rounded-2xl border border-charcoal/10 bg-ivory p-4 text-charcoal">
+            <div class="mb-2 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-terracotta"><i class="fa-solid fa-triangle-exclamation"></i> Complaint Desk</div>
+            <p class="text-xs leading-relaxed text-muted">Register Complaint with your order details, issue type, full details, and an optional photo. The Lefties admin panel receives it instantly.</p>
+            <form data-complaint-form class="mt-4 space-y-3 text-left text-charcoal">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="block text-[11px] font-semibold text-charcoal">
+                  <span class="block mb-1.5">Full Name</span>
+                  <input name="fullName" type="text" required maxlength="120" placeholder="Your name" class="complaint-field w-full px-3 py-2.5 rounded-xl border border-charcoal/15 bg-white text-xs text-charcoal outline-none focus:border-terracotta transition" />
+                </label>
+                <label class="block text-[11px] font-semibold text-charcoal">
+                  <span class="block mb-1.5">Phone / WhatsApp</span>
+                  <input name="phone" type="tel" required maxlength="30" placeholder="03xx xxxxxxx" class="complaint-field w-full px-3 py-2.5 rounded-xl border border-charcoal/15 bg-white text-xs text-charcoal outline-none focus:border-terracotta transition" />
+                </label>
+                <label class="block text-[11px] font-semibold text-charcoal">
+                  <span class="block mb-1.5">Order ID <span class="font-normal text-muted">(optional)</span></span>
+                  <input name="orderId" type="text" maxlength="60" placeholder="LBAS2026..." class="complaint-field w-full px-3 py-2.5 rounded-xl border border-charcoal/15 bg-white text-xs text-charcoal outline-none focus:border-terracotta transition" />
+                </label>
+                <label class="block text-[11px] font-semibold text-charcoal">
+                  <span class="block mb-1.5">Complaint Type</span>
+                  <select name="type" required class="complaint-field w-full px-3 py-2.5 rounded-xl border border-charcoal/15 bg-white text-xs text-charcoal outline-none focus:border-terracotta transition">
+                    <option value="Delivery">Delivery</option>
+                    <option value="Product Quality">Product Quality</option>
+                    <option value="Size / Fit">Size / Fit</option>
+                    <option value="Payment / COD">Payment / COD</option>
+                    <option value="Return / Exchange">Return / Exchange</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </label>
+              </div>
+              <label class="block text-[11px] font-semibold text-charcoal">
+                <span class="block mb-1.5">Subject</span>
+                <input name="subject" type="text" required maxlength="160" placeholder="Short summary" class="complaint-field w-full px-3 py-2.5 rounded-xl border border-charcoal/15 bg-white text-xs text-charcoal outline-none focus:border-terracotta transition" />
+              </label>
+              <label class="block text-[11px] font-semibold text-charcoal">
+                <span class="block mb-1.5">Full Details</span>
+                <textarea name="details" rows="4" required maxlength="3000" placeholder="Explain what happened..." class="complaint-field w-full px-3 py-2.5 rounded-xl border border-charcoal/15 bg-white text-xs text-charcoal outline-none focus:border-terracotta transition resize-y"></textarea>
+              </label>
+              <label class="block text-[11px] font-semibold text-charcoal">
+                <span class="block mb-1.5">Photo <span class="font-normal text-muted">(optional)</span></span>
+                <input name="photo" type="file" accept="image/*" class="complaint-field w-full text-[11px] text-charcoal file:mr-2 file:px-3 file:py-1.5 file:rounded-full file:border-0 file:bg-charcoal file:text-ivory file:text-[10px] file:font-semibold hover:file:bg-terracotta transition" />
+              </label>
+              <button type="submit" data-complaint-submit class="w-full py-2.5 rounded-full bg-terracotta text-white text-[11px] font-semibold hover:bg-terracottaDark transition"><i class="fa-solid fa-paper-plane mr-1"></i> Submit Complaint</button>
+            </form>
+          </div>`;
+      }
+
+      async function handleComplaintSubmit(event, complaintForm) {
+        event.preventDefault();
+        const submitBtn = complaintForm.querySelector("[data-complaint-submit]");
+        const originalHTML = submitBtn ? submitBtn.innerHTML : "";
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Submitting';
+        }
+        try {
+          const fieldValue = (name) => {
+            const field = complaintForm.querySelector(`[name="${name}"]`);
+            return field ? String(field.value || "").trim() : "";
+          };
+          const photoInput = complaintForm.querySelector('[name="photo"]');
+          const photoFile = photoInput && photoInput.files && photoInput.files[0] ? photoInput.files[0] : null;
+          let photoUrl = "";
+          if (photoFile && typeof uploadImageToSupabase === "function") {
+            photoUrl = (await uploadImageToSupabase(photoFile, "complaints")) || "";
+            if (!photoUrl) showToast("Complaint saved. Photo upload failed.");
+          }
+          const complaint = submitComplaint({
+            fullName: fieldValue("fullName"),
+            phone: fieldValue("phone"),
+            orderId: fieldValue("orderId"),
+            type: fieldValue("type"),
+            subject: fieldValue("subject"),
+            details: fieldValue("details"),
+            photoUrl,
+            photoName: photoFile ? photoFile.name : ""
+          });
+          complaintForm.querySelectorAll("input, select, textarea, button").forEach((node) => {
+            node.disabled = true;
+          });
+          const receipt = document.createElement("p");
+          receipt.className = "mt-3 text-[11px] font-semibold text-terracotta";
+          receipt.textContent = `Submitted: ${complaint.id}`;
+          complaintForm.appendChild(receipt);
+          appendBotMessage(`<p><strong>Complaint registered with reference.</strong></p><p class="mt-2">Your complaint is saved with the Lefties admin panel.</p><p class="mt-2 font-mono text-xs text-terracotta">${safeHTML(complaint.id)}</p>`);
+          showToast(`Complaint registered: ${complaint.id}`);
+        } catch (error) {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalHTML;
+          }
+          showToast("Complaint failed. Try again.");
+        }
       }
 
       function renderOrderCard(order, orders) {
@@ -898,7 +1008,20 @@
           return `<p>You have <strong>${count}</strong> order${count === 1 ? "" : "s"} saved on this device.</p><p class="mt-2">Say <strong>track my order</strong> for the full status, or open the order page.</p><a href="orders.html" class="ai-inline-link"><i class="fa-regular fa-clipboard"></i> Open My Orders</a>`;
         }
 
-        if (/(whatsapp|number|contact|human|person|ceo|founder|co-?founder|arslan|support|custom|complaint|problem|issue)/.test(q)) {
+        if (/(my complaints|track complaint|complaint status)/.test(q)) {
+          const complaints = getMyComplaintsSafe();
+          if (!complaints.length) {
+            return "<p>You have no complaints saved on this device. Say <strong>register complaint</strong> to open the complaint form.</p>";
+          }
+          const latest = complaints[0];
+          return `<p>You have <strong>${complaints.length}</strong> complaint${complaints.length === 1 ? "" : "s"} saved on this device.</p><p class="mt-2">Latest reference: <strong>${safeHTML(latest.id)}</strong> &bull; ${safeHTML(latest.status || "New")}.</p><p class="mt-2 text-xs text-muted">The Lefties admin team can review and update the status.</p>`;
+        }
+
+        if (/(complain|complaint|register.*problem|report.*(issue|problem))/i.test(q)) {
+          return complaintCard();
+        }
+
+        if (/(whatsapp|number|contact|human|person|ceo|founder|co-?founder|arslan|support|custom|problem|issue)/.test(q)) {
           return ceoCard("<p>For custom questions, complaints, or anything outside my built-in answers, contact our leadership directly.</p>");
         }
 
@@ -986,6 +1109,12 @@
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         sendMessage(input.value);
+      });
+
+      chatLog.addEventListener("submit", (event) => {
+        const complaintForm = event.target.closest("[data-complaint-form]");
+        if (!complaintForm) return;
+        handleComplaintSubmit(event, complaintForm);
       });
 
       document.querySelectorAll("[data-ai-suggestion]").forEach((chip) => {

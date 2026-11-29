@@ -87,6 +87,31 @@
 
         <p id="pdp-short-desc" class="text-sm sm:text-base text-muted leading-relaxed"></p>
 
+        <div id="pdp-copy-url-block" class="flex items-center gap-3 p-3 rounded-2xl border border-charcoal/10 bg-sand/50">
+          <span class="w-9 h-9 rounded-xl bg-charcoal text-ivory grid place-items-center shrink-0">
+            <i class="fa-solid fa-link"></i>
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-charcoal">Share This Product</p>
+            <input id="pdp-copy-url" type="text" readonly aria-label="Product URL"
+              class="w-full bg-transparent text-[11px] text-muted outline-none truncate" value="" />
+          </div>
+          <button type="button" id="pdp-copy-url-btn" class="px-3 py-2 rounded-full bg-ivory border border-charcoal/15 hover:border-terracotta hover:text-terracotta text-[11px] font-semibold transition shrink-0">
+            <i class="fa-regular fa-copy mr-1"></i>Copy
+          </button>
+        </div>
+
+        <div id="pdp-wa-share-block" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" id="pdp-wa-status-btn" class="py-3.5 px-5 rounded-full bg-[#25D366] hover:bg-[#1DA851] text-white text-xs sm:text-sm font-semibold tracking-wide transition shadow-md flex items-center justify-center gap-2">
+            <i class="fa-brands fa-whatsapp text-base"></i>
+            Add to WA Status
+          </button>
+          <a id="pdp-wa-share-link" href="#" target="_blank" rel="noopener" class="py-3.5 px-5 rounded-full bg-sand hover:bg-charcoal hover:text-ivory text-xs sm:text-sm font-semibold tracking-wide transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-paper-plane text-terracotta"></i>
+            Send on WhatsApp
+          </a>
+        </div>
+
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2 text-xs">
             <span class="font-semibold uppercase tracking-wider text-charcoal">AGE :</span>

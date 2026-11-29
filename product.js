@@ -59,7 +59,78 @@
     }
 
     function getPDPProductUrl(product) {
-      return window.location.href.split("?")[0].split("#")[0] + "?id=" + encodeURIComponent(product.id);
+      return `${window.location.origin}/product.html?id=${encodeURIComponent(product.id)}`;
+    }
+
+    function getPDPPreviewImageUrl(product) {
+      if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+        return (product.images || [])[0] || "";
+      }
+      return `${window.location.origin}/api/product-og?id=${encodeURIComponent(product.id)}`;
+    }
+
+    function getPDPSizeSummary(product) {
+      const variants = Array.isArray(product.ageVariants)
+        ? product.ageVariants.map((variant) => String(variant.label || "").trim()).filter(Boolean)
+        : [];
+      if (/kid|child|baby/i.test(String(product.category || "")) && variants.length > 1) {
+        const ages = variants.map((label) => Number.parseInt(label, 10)).filter((age) => Number.isFinite(age)).sort((a, b) => a - b);
+        if (ages.length > 1) return `AGES ${ages[0]}–${ages[ages.length - 1]} AVAILABLE`;
+      }
+      if (variants.length) {
+        const labels = variants.slice(0, 4).map((label) => label.toUpperCase()).join(" • ");
+        return `SIZES ${labels}${variants.length > 4 ? " + MORE" : ""}`;
+      }
+      const fits = Array.isArray(product.productInfo && product.productInfo.sizeRows)
+        ? product.productInfo.sizeRows.map((row) => String(row.fit || "").trim()).filter(Boolean)
+        : [];
+      if (fits.length) return `FITS ${fits.slice(0, 3).map((label) => label.toUpperCase()).join(" • ")}`;
+      return "SIZES AVAILABLE ON PRODUCT PAGE";
+    }
+
+    function setPDPHeadMeta(attribute, key, content) {
+      let element = document.head.querySelector(`meta[${attribute}="${key}"]`);
+      if (!element) {
+        element = document.createElement("meta");
+        element.setAttribute(attribute, key);
+        document.head.appendChild(element);
+      }
+      element.setAttribute("content", content);
+    }
+
+    function updatePDPProductMeta(product) {
+      const url = getPDPProductUrl(product);
+      const image = getPDPPreviewImageUrl(product);
+      const price = formatPKR(getCurrentPDPUnitPrice());
+      const availability = getPDPSizeSummary(product);
+      const title = `${product.name} — ${price} | Lefties Brand Arslan Shaheen`;
+      const description = `${product.name} in ${product.category}. ${price}. ${availability}. Cash on delivery available across Pakistan.`;
+      document.title = title;
+      setPDPHeadMeta("property", "og:type", "product");
+      setPDPHeadMeta("property", "og:site_name", "Lefties Brand Arslan Shaheen");
+      setPDPHeadMeta("property", "og:title", title);
+      setPDPHeadMeta("property", "og:description", description);
+      setPDPHeadMeta("property", "og:url", url);
+      if (image) {
+        setPDPHeadMeta("property", "og:image", image);
+        setPDPHeadMeta("property", "og:image:type", "image/png");
+        setPDPHeadMeta("property", "og:image:width", "1080");
+        setPDPHeadMeta("property", "og:image:height", "1920");
+        setPDPHeadMeta("property", "og:image:alt", `${product.name} ${price} ${availability}`);
+        setPDPHeadMeta("name", "twitter:image", image);
+      }
+      setPDPHeadMeta("property", "product:price:amount", String(Number(product.basePrice) || 0));
+      setPDPHeadMeta("property", "product:price:currency", "PKR");
+      setPDPHeadMeta("name", "twitter:card", "summary_large_image");
+      setPDPHeadMeta("name", "twitter:title", title);
+      setPDPHeadMeta("name", "twitter:description", description);
+      let canonical = document.head.querySelector('link[rel="canonical"]');
+      if (!canonical) {
+        canonical = document.createElement("link");
+        canonical.setAttribute("rel", "canonical");
+        document.head.appendChild(canonical);
+      }
+      canonical.setAttribute("href", url);
     }
 
     function setupPDPCopyUrl(product) {
@@ -368,6 +439,7 @@
 
       Object.assign(pdpState, { product, selectedImageIdx: 0, selectedAgeIdx: 0, qty: 1 });
       trackProductView(product);
+      updatePDPProductMeta(product);
 
       document.getElementById("pdp-breadcrumb-cat").textContent = product.category;
       document.getElementById("pdp-breadcrumb-name").textContent = product.name;

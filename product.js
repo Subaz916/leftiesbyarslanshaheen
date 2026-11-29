@@ -59,6 +59,8 @@
     }
 
     function getPDPProductUrl(product) {
+      const customUrl = product.url || product.productUrl || product.link;
+      if (customUrl) return customUrl;
       return window.location.href.split("?")[0].split("#")[0] + "?id=" + encodeURIComponent(product.id);
     }
 
@@ -481,18 +483,20 @@
     function openPDPSharePreview(product, blob, text, filename) {
       const modal = document.getElementById("pdp-share-modal");
       const preview = document.getElementById("pdp-share-preview-img");
+      const previewLink = document.getElementById("pdp-share-preview-link");
       const textArea = document.getElementById("pdp-share-text");
       const downloadBtn = document.getElementById("pdp-share-download-btn");
       const nativeBtn = document.getElementById("pdp-share-native-btn");
       const whatsappLink = document.getElementById("pdp-share-whatsapp-link");
       const copyBtn = document.getElementById("pdp-share-copy-text-btn");
       const closeBtn = document.getElementById("pdp-share-close-btn");
-      if (!modal || !preview || !textArea || !downloadBtn || !nativeBtn || !whatsappLink || !copyBtn || !closeBtn) return;
+      if (!modal || !preview || !previewLink || !textArea || !downloadBtn || !nativeBtn || !whatsappLink || !copyBtn || !closeBtn) return;
 
       closePDPSharePreview();
       const previewUrl = URL.createObjectURL(blob);
       pdpSharePreviewState = { url: previewUrl, filename, text };
       preview.src = previewUrl;
+      previewLink.href = getPDPProductUrl(product);
       textArea.value = text;
       whatsappLink.href = "https://wa.me/?text=" + encodeURIComponent(text);
 

@@ -251,7 +251,9 @@
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <img id="pdp-share-preview-img" src="" alt="Product share preview" class="w-full max-h-[330px] object-contain rounded-2xl border border-charcoal/10 bg-sand" />
+      <a id="pdp-share-preview-link" href="#" aria-label="Open product page" class="group block w-full max-h-[330px] overflow-hidden rounded-2xl border border-charcoal/10 bg-sand cursor-pointer transition-colors duration-300 hover:border-terracotta">
+        <img id="pdp-share-preview-img" src="" alt="Product share preview" class="w-full max-h-[330px] object-contain rounded-2xl transition-transform duration-300 ease-out group-hover:scale-[1.03]" />
+      </a>
       <textarea id="pdp-share-text" rows="8" readonly aria-label="WhatsApp product text"
         class="w-full mt-4 px-4 py-3 text-xs bg-sand/60 border border-charcoal/15 rounded-2xl outline-none resize-none text-charcoal"></textarea>
       <div class="grid grid-cols-2 gap-2 mt-4">

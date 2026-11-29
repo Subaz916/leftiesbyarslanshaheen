@@ -95,7 +95,7 @@
       });
     }
 
-    const pdpSharePreviewState = { url: "", filename: "", text: "" };
+    const pdpSharePreviewState = { url: "", filename: "" };
 
     function getPDPShareImageSource(product) {
       return product.images[pdpState.selectedImageIdx] || product.images[0] || "";
@@ -103,28 +103,6 @@
 
     function getPDPSizeAgeLabels(product) {
       return (product.ageVariants || []).map((variant) => String(variant.label || "").trim()).filter(Boolean);
-    }
-
-    function buildPDPWhatsAppText(product) {
-      const labels = getPDPSizeAgeLabels(product);
-      const comparePrice = Number(product.comparePrice) || 0;
-      const details = String(product.description || "").trim();
-      const shortDetails = details.length > 160 ? details.slice(0, 157) + "..." : details;
-      const lines = [
-        "*LEFTIES BRAND*",
-        "*ARSLAN SHAHEEN*",
-        "",
-        "*PRODUCT*",
-        String(product.name || ""),
-        ""
-      ];
-      if (shortDetails) lines.push("*DETAILS*", shortDetails, "");
-      lines.push(`*PRICE* ${formatPKR(product.basePrice)}`);
-      if (comparePrice > Number(product.basePrice)) lines.push(`Old price: ${formatPKR(comparePrice)}`);
-      lines.push("", `*CATEGORY* ${product.category}`, `*SKU* ${product.sku}`, "", "*AVAILABLE SIZES OR AGES*");
-      lines.push(labels.length ? labels.join("  |  ") : "Ready stock");
-      lines.push("", "*PAYMENT*", "Cash on Delivery available", "", "*ORDER HERE*", getPDPProductUrl(product));
-      return lines.join("\n");
     }
 
     function loadPDPShareImage(src) {
@@ -480,54 +458,33 @@
       pdpSharePreviewState.url = "";
     }
 
-    function openPDPSharePreview(product, blob, text, filename) {
+    function openPDPSharePreview(product, blob, filename) {
       const modal = document.getElementById("pdp-share-modal");
       const preview = document.getElementById("pdp-share-preview-img");
       const previewLink = document.getElementById("pdp-share-preview-link");
-      const textArea = document.getElementById("pdp-share-text");
       const downloadBtn = document.getElementById("pdp-share-download-btn");
       const nativeBtn = document.getElementById("pdp-share-native-btn");
-      const whatsappLink = document.getElementById("pdp-share-whatsapp-link");
-      const copyBtn = document.getElementById("pdp-share-copy-text-btn");
       const closeBtn = document.getElementById("pdp-share-close-btn");
-      if (!modal || !preview || !previewLink || !textArea || !downloadBtn || !nativeBtn || !whatsappLink || !copyBtn || !closeBtn) return;
+      if (!modal || !preview || !previewLink || !downloadBtn || !nativeBtn || !closeBtn) return;
 
       closePDPSharePreview();
       const previewUrl = URL.createObjectURL(blob);
-      pdpSharePreviewState = { url: previewUrl, filename, text };
+      pdpSharePreviewState = { url: previewUrl, filename };
       preview.src = previewUrl;
       previewLink.href = getPDPProductUrl(product);
-      textArea.value = text;
-      whatsappLink.href = "https://wa.me/?text=" + encodeURIComponent(text);
 
       const file = pdpBlobToFile(blob, filename);
-      const canShareFile = Boolean(file && typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file], text }));
+      const canShareFile = Boolean(file && typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] }));
       nativeBtn.classList.toggle("hidden", !canShareFile);
       nativeBtn.onclick = async () => {
         try {
-          await navigator.share({ files: [file], title: product.name, text });
+          await navigator.share({ files: [file] });
           closePDPSharePreview();
         } catch (error) {
-          if (!error || error.name !== "AbortError") showToast("Sharing failed. Use Download Image and Open WhatsApp.");
+          if (!error || error.name !== "AbortError") showToast("Sharing failed. Use Download Image.");
         }
       };
       downloadBtn.onclick = () => downloadPDPBlob(blob, filename);
-      copyBtn.onclick = async () => {
-        try {
-          if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(text);
-          } else {
-            textArea.focus();
-            textArea.select();
-            if (!document.execCommand("copy")) throw new Error("Copy command failed");
-          }
-          showToast("WhatsApp text copied.");
-        } catch (error) {
-          textArea.focus();
-          textArea.select();
-          showToast("Copy failed. Select the text and copy it.");
-        }
-      };
       closeBtn.onclick = closePDPSharePreview;
       modal.onclick = (event) => { if (event.target === modal) closePDPSharePreview(); };
       modal.classList.remove("hidden");
@@ -541,26 +498,24 @@
         const original = button.innerHTML;
         button.disabled = true;
         button.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Preparing';
-        const text = buildPDPWhatsAppText(product);
         try {
           const blob = await createPDPShareBlob(product);
           const filename = `lefties-product-${product.id}.png`;
           const file = pdpBlobToFile(blob, filename);
-          if (file && typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file], text })) {
+          if (file && typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
             try {
-              await navigator.share({ files: [file], title: product.name, text });
-              showToast("Product image and text ready for WhatsApp.");
+              await navigator.share({ files: [file] });
+              showToast("Product image ready for WhatsApp.");
             } catch (error) {
               if (!error || error.name !== "AbortError") throw error;
             }
           } else {
             downloadPDPBlob(blob, filename);
-            openPDPSharePreview(product, blob, text, filename);
-            showToast("Image downloaded. Open WhatsApp and attach it.");
+            openPDPSharePreview(product, blob, filename);
+            showToast("Image downloaded. Share it on WhatsApp.");
           }
         } catch (error) {
-          window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
-          showToast("WhatsApp opened with product text.");
+          showToast("Image generation failed.");
         } finally {
           button.disabled = false;
           button.innerHTML = original;

@@ -58,8 +58,60 @@
       document.getElementById("pdp-add-to-bag-btn").textContent = `Add to Cart — ${formatPKR(unitPrice * qty)}`;
     }
 
+    function isPDPLocalHost() {
+      return window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+    }
+
     function getPDPProductUrl(product) {
-      return window.location.href.split("?")[0].split("#")[0] + "?id=" + encodeURIComponent(product.id);
+      const page = isPDPLocalHost() ? "product.html" : "p";
+      return `${window.location.origin}/${page}?id=${encodeURIComponent(product.id)}`;
+    }
+
+    function getPDPPreviewImageUrl(product) {
+      if (isPDPLocalHost()) return (product.images || [])[0] || `${window.location.origin}/api/product-og?id=${encodeURIComponent(product.id)}`;
+      return `${window.location.origin}/api/product-og?id=${encodeURIComponent(product.id)}`;
+    }
+
+    function setPDPHeadMeta(attribute, key, content) {
+      let element = document.head.querySelector(`meta[${attribute}="${key}"]`);
+      if (!element) {
+        element = document.createElement("meta");
+        element.setAttribute(attribute, key);
+        document.head.appendChild(element);
+      }
+      element.setAttribute("content", content);
+    }
+
+    function updatePDPProductMeta(product) {
+      const url = getPDPProductUrl(product);
+      const image = getPDPPreviewImageUrl(product);
+      const price = formatPKR(getCurrentPDPUnitPrice());
+      const title = `${product.name} — ${price} | Lefties Brand Arslan Shaheen`;
+      const description = `${product.name} in ${product.category}. ${price}. Cash on delivery available across Pakistan.`;
+      document.title = title;
+      setPDPHeadMeta("property", "og:type", "product");
+      setPDPHeadMeta("property", "og:site_name", "Lefties Brand Arslan Shaheen");
+      setPDPHeadMeta("property", "og:title", title);
+      setPDPHeadMeta("property", "og:description", description);
+      setPDPHeadMeta("property", "og:url", url);
+      setPDPHeadMeta("property", "og:image", image);
+      setPDPHeadMeta("property", "og:image:type", "image/png");
+      setPDPHeadMeta("property", "og:image:width", "1080");
+      setPDPHeadMeta("property", "og:image:height", "1920");
+      setPDPHeadMeta("property", "og:image:alt", product.name);
+      setPDPHeadMeta("property", "product:price:amount", String(Number(product.basePrice) || 0));
+      setPDPHeadMeta("property", "product:price:currency", "PKR");
+      setPDPHeadMeta("name", "twitter:card", "summary_large_image");
+      setPDPHeadMeta("name", "twitter:title", title);
+      setPDPHeadMeta("name", "twitter:description", description);
+      setPDPHeadMeta("name", "twitter:image", image);
+      let canonical = document.head.querySelector('link[rel="canonical"]');
+      if (!canonical) {
+        canonical = document.createElement("link");
+        canonical.setAttribute("rel", "canonical");
+        document.head.appendChild(canonical);
+      }
+      canonical.setAttribute("href", url);
     }
 
     function setupPDPCopyUrl(product) {
@@ -90,183 +142,6 @@
         setTimeout(() => {
           button.innerHTML = original;
         }, 1400);
-      });
-    }
-
-    function loadPDPShareImage(src) {
-      return new Promise((resolve) => {
-        if (!src) {
-          resolve(null);
-          return;
-        }
-        const image = new Image();
-        image.crossOrigin = "anonymous";
-        image.onload = () => resolve(image);
-        image.onerror = () => resolve(null);
-        image.src = src;
-      });
-    }
-
-    function drawPDPRoundedRect(ctx, x, y, width, height, radius) {
-      const r = Math.min(radius, width / 2, height / 2);
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + width - r, y);
-      ctx.quadraticCurveTo(x + width, y, x + width, y + r);
-      ctx.lineTo(x + width, y + height - r);
-      ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
-      ctx.lineTo(x + r, y + height);
-      ctx.quadraticCurveTo(x, y + height, x, y + height - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
-    }
-
-    function drawPDPWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
-      const words = String(text || "").split(/\s+/).filter(Boolean);
-      let line = "";
-      let lines = 0;
-      for (const word of words) {
-        const test = line ? line + " " + word : word;
-        if (ctx.measureText(test).width > maxWidth && line) {
-          ctx.fillText(line, x, y);
-          y += lineHeight;
-          lines += 1;
-          line = word;
-          if (lines >= maxLines - 1) break;
-        } else {
-          line = test;
-        }
-      }
-      if (lines < maxLines && line) {
-        ctx.fillText(line, x, y);
-        y += lineHeight;
-      }
-      return y;
-    }
-
-    async function buildPDPStatusImage(product) {
-      const canvas = document.createElement("canvas");
-      canvas.width = 1080;
-      canvas.height = 1920;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("Canvas unavailable");
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
-
-      const url = getPDPProductUrl(product);
-      const imageUrl = (product.images || [])[pdpState.selectedImageIdx] || (product.images || [])[0] || "";
-      const image = await loadPDPShareImage(imageUrl);
-
-      ctx.fillStyle = "#FAF9F6";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#141414";
-      ctx.fillRect(0, 0, canvas.width, 260);
-      ctx.fillStyle = "#C85A32";
-      ctx.fillRect(0, 260, canvas.width, 10);
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#FAF9F6";
-      ctx.font = "700 46px Inter, sans-serif";
-      ctx.fillText("LEFTIES BRAND", 540, 110);
-      ctx.fillStyle = "#C85A32";
-      ctx.font = "600 22px Inter, sans-serif";
-      ctx.fillText("ARSLAN SHAHEEN", 540, 170);
-
-      const areaX = 70;
-      const areaY = 320;
-      const areaW = 940;
-      const areaH = 930;
-      ctx.save();
-      drawPDPRoundedRect(ctx, areaX, areaY, areaW, areaH, 44);
-      ctx.clip();
-      if (image) {
-        const scale = Math.max(areaW / image.width, areaH / image.height);
-        const drawW = image.width * scale;
-        const drawH = image.height * scale;
-        ctx.drawImage(image, areaX + (areaW - drawW) / 2, areaY + (areaH - drawH) / 2, drawW, drawH);
-      } else {
-        const gradient = ctx.createLinearGradient(areaX, areaY, areaX + areaW, areaY + areaH);
-        gradient.addColorStop(0, "#F2EFE9");
-        gradient.addColorStop(1, "#E2D9CC");
-        ctx.fillStyle = gradient;
-        ctx.fillRect(areaX, areaY, areaW, areaH);
-        ctx.fillStyle = "#141414";
-        ctx.font = "600 54px 'Cormorant Garamond', serif";
-        ctx.fillText("LEFTIES", 540, areaY + areaH / 2);
-      }
-      ctx.restore();
-      ctx.strokeStyle = "rgba(20,20,20,0.12)";
-      ctx.lineWidth = 3;
-      drawPDPRoundedRect(ctx, areaX, areaY, areaW, areaH, 44);
-      ctx.stroke();
-
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#141414";
-      ctx.font = "600 60px 'Cormorant Garamond', serif";
-      drawPDPWrappedText(ctx, product.name, 540, 1370, 920, 68, 2);
-
-      ctx.fillStyle = "#C85A32";
-      ctx.font = "700 52px Inter, sans-serif";
-      ctx.fillText(formatPKR(getCurrentPDPUnitPrice()), 540, 1490);
-
-      ctx.fillStyle = "#141414";
-      drawPDPRoundedRect(ctx, 120, 1540, 840, 110, 55);
-      ctx.fill();
-      ctx.fillStyle = "#FAF9F6";
-      ctx.font = "700 28px Inter, sans-serif";
-      ctx.fillText("SHOP NOW • COD AVAILABLE", 540, 1609);
-
-      ctx.fillStyle = "#5C5A55";
-      ctx.font = "500 24px Inter, sans-serif";
-      drawPDPWrappedText(ctx, url, 540, 1690, 900, 34, 2);
-
-      ctx.fillStyle = "#141414";
-      ctx.font = "600 22px Inter, sans-serif";
-      ctx.fillText("LEFTIES BRAND ARSLAN SHAHEEN", 540, 1850);
-
-      return new Promise((resolve, reject) => {
-        canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Image export failed")), "image/png", 0.95);
-      });
-    }
-
-    function setupPDPWhatsAppShare(product) {
-      const statusBtn = document.getElementById("pdp-wa-status-btn");
-      const waLink = document.getElementById("pdp-wa-share-link");
-      if (!statusBtn || !waLink) return;
-      const url = getPDPProductUrl(product);
-      const message = `${product.name}\n${formatPKR(getCurrentPDPUnitPrice())}\n${url}\nShop Lefties Brand Arslan Shaheen with COD.`;
-      waLink.href = "https://wa.me/?text=" + encodeURIComponent(message);
-
-      statusBtn.addEventListener("click", async () => {
-        const original = statusBtn.innerHTML;
-        statusBtn.disabled = true;
-        statusBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Preparing...';
-        try {
-          showToast("Preparing status image...");
-          const blob = await buildPDPStatusImage(product);
-          const file = new File([blob], `lefties-${product.id}-status.png`, { type: "image/png" });
-          const canShareFile = typeof navigator.share === "function"
-            && typeof navigator.canShare === "function"
-            && navigator.canShare({ files: [file] });
-          if (canShareFile) {
-            await navigator.share({ files: [file], title: product.name, text: message });
-            showToast("Choose WhatsApp Status to post.");
-          } else {
-            const objectUrl = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = objectUrl;
-            link.download = `lefties-${product.id}-status.png`;
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            setTimeout(() => URL.revokeObjectURL(objectUrl), 2000);
-            showToast("Status image saved. Upload it to WhatsApp Status.");
-          }
-        } catch (error) {
-          if (!error || error.name !== "AbortError") showToast("Could not create status image.");
-        } finally {
-          statusBtn.disabled = false;
-          statusBtn.innerHTML = original;
-        }
       });
     }
 
@@ -530,8 +405,6 @@
         });
         const copyBlock = document.getElementById("pdp-copy-url-block");
         if (copyBlock) copyBlock.classList.add("hidden");
-        const waShareBlock = document.getElementById("pdp-wa-share-block");
-        if (waShareBlock) waShareBlock.classList.add("hidden");
         return;
       }
       if (pdpInitialized) return;
@@ -547,6 +420,7 @@
 
       Object.assign(pdpState, { product, selectedImageIdx: 0, selectedAgeIdx: 0, qty: 1 });
       trackProductView(product);
+      updatePDPProductMeta(product);
 
       document.getElementById("pdp-breadcrumb-cat").textContent = product.category;
       document.getElementById("pdp-breadcrumb-name").textContent = product.name;
@@ -571,7 +445,6 @@
       }
 
       setupPDPCopyUrl(product);
-      setupPDPWhatsAppShare(product);
       renderPDPGallery();
       renderPDPVariantsAndPricing();
       renderPDPReviews();

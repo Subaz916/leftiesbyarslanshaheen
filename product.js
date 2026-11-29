@@ -546,6 +546,7 @@
       });
 
       Object.assign(pdpState, { product, selectedImageIdx: 0, selectedAgeIdx: 0, qty: 1 });
+      trackProductView(product);
 
       document.getElementById("pdp-breadcrumb-cat").textContent = product.category;
       document.getElementById("pdp-breadcrumb-name").textContent = product.name;

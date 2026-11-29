@@ -69,6 +69,7 @@
       <aside class="lg:col-span-3">
         <nav id="admin-tabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-2 sticky top-20">
           <button data-tab="dashboard" class="admin-tab px-4 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold bg-charcoal text-ivory"><i class="fa-solid fa-chart-line w-5"></i> Dashboard</button>
+          <button data-tab="logs" class="admin-tab px-4 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold bg-sand text-charcoal hover:bg-charcoal/10"><i class="fa-solid fa-eye w-5"></i> Logs</button>
           <button data-tab="orders" class="admin-tab px-4 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold bg-sand text-charcoal hover:bg-charcoal/10"><i class="fa-solid fa-boxes-stacked w-5"></i> Orders</button>
           <button data-tab="bulk" class="admin-tab px-4 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold bg-sand text-charcoal hover:bg-charcoal/10"><i class="fa-solid fa-handshake w-5"></i> Bulk Inquiries</button>
           <button data-tab="products" class="admin-tab px-4 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold bg-sand text-charcoal hover:bg-charcoal/10"><i class="fa-solid fa-shirt w-5"></i> Products</button>
@@ -379,6 +380,36 @@
             <button id="admin-reset-site-btn" class="px-5 py-3 rounded-full bg-terracotta text-white text-xs font-semibold"><i class="fa-solid fa-rotate-left mr-1"></i> Reset Site</button>
           </div>
           <p class="text-xs text-muted">Orders, products, categories, and settings stay saved in Supabase.</p>
+        </section>
+
+        <section id="admin-tab-logs" class="admin-panel hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-serif text-3xl font-semibold">Visitor Logs</h2>
+              <p class="text-xs sm:text-sm text-muted">Live visitors, product views, country and device data.</p>
+            </div>
+            <button id="logs-refresh-btn" type="button" class="px-4 py-2.5 rounded-full bg-charcoal text-ivory text-xs font-semibold"><i class="fa-solid fa-rotate mr-1"></i> Refresh Logs</button>
+          </div>
+          <div id="logs-stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="admin-card p-5 rounded-2xl border border-charcoal/10 space-y-3">
+              <h3 class="font-serif text-xl font-semibold">Most Viewed Products</h3>
+              <div id="logs-top-products" class="space-y-2"></div>
+            </div>
+            <div class="admin-card p-5 rounded-2xl border border-charcoal/10 space-y-3">
+              <h3 class="font-serif text-xl font-semibold">Visitors By Country</h3>
+              <div id="logs-countries" class="space-y-2"></div>
+            </div>
+          </div>
+          <div class="admin-card p-5 rounded-2xl border border-charcoal/10 space-y-3">
+            <h3 class="font-serif text-xl font-semibold">Devices &amp; Browsers</h3>
+            <div id="logs-devices" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+          <div class="admin-card p-5 rounded-2xl border border-charcoal/10 space-y-3 overflow-x-auto">
+            <h3 class="font-serif text-xl font-semibold">Recent Activity</h3>
+            <div id="logs-events"></div>
+          </div>
+          <p class="text-xs text-muted">Country and city come from a coarse IP lookup. Raw IP addresses are not stored. Logs refresh automatically while this tab stays open.</p>
         </section>
       </main>
     </div>

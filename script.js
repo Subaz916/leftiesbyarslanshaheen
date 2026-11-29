@@ -5,6 +5,11 @@
     let FREE_SHIPPING_THRESHOLD = 5000;
     let COD_SHIPPING_FEE = 250;
     const DEVICE_ID_STORAGE_KEY = "lefties-device-id";
+    const VISITOR_SESSION_KEY = "lefties-visitor-session";
+    const VISITOR_GEO_KEY = "lefties-visitor-geo";
+    const VISITOR_VISIT_KEY = "lefties-visitor-visit-sent";
+    let visitorHeartbeatTimer = 0;
+    let visitorGeoPromise = null;
     let scrollAnimationFrame = 0;
 
     function prefersReducedMotion() {
@@ -371,6 +376,133 @@
         }
       }
       return deviceId;
+    }
+
+    function getVisitorSessionId() {
+      let sessionId = "";
+      try {
+        sessionId = sessionStorage.getItem(VISITOR_SESSION_KEY) || "";
+        if (!sessionId) {
+          sessionId = `SES-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+          sessionStorage.setItem(VISITOR_SESSION_KEY, sessionId);
+        }
+      } catch (error) {
+        sessionId = `SES-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      }
+      return sessionId;
+    }
+
+    function getVisitorContext() {
+      const userAgent = navigator.userAgent || "";
+      const isTablet = /ipad|tablet/i.test(userAgent);
+      const isMobile = !isTablet && /mobile|android|iphone|ipod/i.test(userAgent);
+      let browser = "Other";
+      if (/Edg\//.test(userAgent)) browser = "Edge";
+      else if (/OPR\//.test(userAgent)) browser = "Opera";
+      else if (/Firefox\//.test(userAgent)) browser = "Firefox";
+      else if (/Chrome\//.test(userAgent)) browser = "Chrome";
+      else if (/Safari\//.test(userAgent)) browser = "Safari";
+      let os = "Other";
+      if (/Windows NT/.test(userAgent)) os = "Windows";
+      else if (/Android/.test(userAgent)) os = "Android";
+      else if (/iPad/.test(userAgent)) os = "iPadOS";
+      else if (/iPhone/.test(userAgent)) os = "iOS";
+      else if (/Macintosh/.test(userAgent)) os = "macOS";
+      else if (/Linux/.test(userAgent)) os = "Linux";
+      let referrer = "";
+      try {
+        if (document.referrer) referrer = new URL(document.referrer).hostname;
+      } catch (error) {}
+      const path = window.location.pathname.replace(/^\/+/, "") || "index.html";
+      return {
+        device_id: getDeviceId(),
+        session_id: getVisitorSessionId(),
+        page: document.body.dataset.page || path.replace(/\.html$/, ""),
+        path,
+        query: window.location.search ? window.location.search.slice(1) : "",
+        device_type: isTablet ? "Tablet" : isMobile ? "Mobile" : "Desktop",
+        browser,
+        os,
+        language: navigator.language || "",
+        timezone: typeof Intl !== "undefined" && Intl.DateTimeFormat
+          ? Intl.DateTimeFormat().resolvedOptions().timeZone || ""
+          : "",
+        viewport: `${window.innerWidth}x${window.innerHeight}`,
+        referrer,
+        user_agent: userAgent
+      };
+    }
+
+    function getVisitorGeo() {
+      if (visitorGeoPromise) return visitorGeoPromise;
+      try {
+        const cached = sessionStorage.getItem(VISITOR_GEO_KEY);
+        if (cached) return Promise.resolve(JSON.parse(cached));
+      } catch (error) {}
+      visitorGeoPromise = fetch("https://ipwho.is/", { cache: "no-store" })
+        .then((response) => response.ok ? response.json() : null)
+        .then((data) => {
+          if (!data || data.success === false) return {};
+          const geo = {
+            country: data.country || "",
+            country_code: data.country_code || "",
+            region: data.region || "",
+            city: data.city || "",
+            ip_timezone: data.timezone && data.timezone.id ? data.timezone.id : ""
+          };
+          try {
+            sessionStorage.setItem(VISITOR_GEO_KEY, JSON.stringify(geo));
+          } catch (error) {}
+          return geo;
+        })
+        .catch(() => ({}))
+        .finally(() => {
+          visitorGeoPromise = null;
+        });
+      return visitorGeoPromise;
+    }
+
+    async function sendVisitorEvent(eventType, extra = {}) {
+      if (!supabaseConfigured() || typeof document === "undefined") return false;
+      if ((document.body.dataset.page || "") === "admin") return false;
+      const context = getVisitorContext();
+      const geo = await getVisitorGeo();
+      const event = {
+        occurred_at: new Date().toISOString(),
+        event_type: eventType,
+        ...context,
+        ...geo,
+        ...extra
+      };
+      try {
+        return await saveAnalyticsEvent(event);
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function trackProductView(product) {
+      if (!product) return;
+      sendVisitorEvent("product_view", {
+        product_id: String(product.id || ""),
+        product_name: String(product.name || "")
+      });
+    }
+
+    function initVisitorTracking() {
+      if ((document.body.dataset.page || "") === "admin") return;
+      let visitSent = false;
+      try {
+        visitSent = sessionStorage.getItem(VISITOR_VISIT_KEY) === "1";
+        sessionStorage.setItem(VISITOR_VISIT_KEY, "1");
+      } catch (error) {
+        visitSent = true;
+      }
+      if (!visitSent) sendVisitorEvent("visit");
+      if (visitorHeartbeatTimer) clearInterval(visitorHeartbeatTimer);
+      visitorHeartbeatTimer = window.setInterval(() => {
+        if (!document.hidden) sendVisitorEvent("heartbeat");
+      }, 45000);
     }
 
     function getMyOrders() {
@@ -913,6 +1045,7 @@
       });
 
       ensureAIFloatingButton();
+      initVisitorTracking();
       applySiteConfig();
       renderCartBadges();
       renderOrderBadges();

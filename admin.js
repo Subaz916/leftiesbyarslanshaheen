@@ -261,6 +261,10 @@
     }
 
     let adminUnlocked = false;
+    let activeAdminTab = "dashboard";
+    let visitorLogs = [];
+    let visitorLogsLoading = false;
+    let visitorLogsTimer = 0;
 
     function unlockAdmin() {
       adminUnlocked = true;
@@ -271,11 +275,13 @@
 
     function lockAdmin() {
       adminUnlocked = false;
+      stopVisitorLogsPolling();
       document.getElementById("admin-shell").classList.add("hidden");
       document.getElementById("admin-login").classList.remove("hidden");
     }
 
     function switchAdminTab(tab) {
+      activeAdminTab = tab;
       document.querySelectorAll(".admin-tab").forEach((btn) => {
         const active = btn.dataset.tab === tab;
         btn.classList.toggle("bg-charcoal", active);
@@ -286,6 +292,24 @@
       document.querySelectorAll(".admin-panel").forEach((panel) => {
         panel.classList.toggle("hidden", panel.id !== `admin-tab-${tab}`);
       });
+      if (tab === "logs") {
+        loadVisitorLogs();
+        startVisitorLogsPolling();
+      } else {
+        stopVisitorLogsPolling();
+      }
+    }
+
+    function startVisitorLogsPolling() {
+      stopVisitorLogsPolling();
+      visitorLogsTimer = window.setInterval(() => {
+        if (!document.hidden && adminUnlocked && activeAdminTab === "logs") loadVisitorLogs();
+      }, 15000);
+    }
+
+    function stopVisitorLogsPolling() {
+      if (visitorLogsTimer) clearInterval(visitorLogsTimer);
+      visitorLogsTimer = 0;
     }
 
     function adminStatCard(label, value, icon, tone, format, delay) {
@@ -377,6 +401,199 @@
           </div>
           <p class="font-semibold shrink-0">${formatPKR(order.grandTotal)}</p>
         </div>`).join("") || '<p class="text-xs text-muted">No orders yet.</p>';
+    }
+
+    function visitorLogTime(value) {
+      const date = new Date(value || "");
+      if (Number.isNaN(date.getTime())) return "—";
+      return date.toLocaleString("en-PK", {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
+    }
+
+    function countLogValues(events, field, prefix = "") {
+      const counts = new Map();
+      events.forEach((event) => {
+        const label = String(event[field] || "Unknown");
+        if (label === "Unknown") return;
+        const key = label.toLowerCase();
+        const row = counts.get(key) || { label: `${prefix}${label}`, count: 0 };
+        row.count += 1;
+        counts.set(key, row);
+      });
+      return [...counts.values()].sort((a, b) => b.count - a.count);
+    }
+
+    function countUniqueCountries(events) {
+      const counts = new Map();
+      events.forEach((event) => {
+        const key = String(event.country_code || event.country || "").toUpperCase();
+        if (!key) return;
+        const row = counts.get(key) || { label: event.country || key, ids: new Set() };
+        row.ids.add(String(event.device_id || event.session_id || event.id || key));
+        counts.set(key, row);
+      });
+      return [...counts.values()]
+        .map((row) => ({ label: row.label, count: row.ids.size }))
+        .sort((a, b) => b.count - a.count);
+    }
+
+    function renderLogBars(hostId, rows, emptyText) {
+      const host = document.getElementById(hostId);
+      if (!host) return;
+      if (!rows.length) {
+        host.innerHTML = `<p class="text-xs text-muted">${escapeHTML(emptyText)}</p>`;
+        return;
+      }
+      const max = Math.max(1, ...rows.map((row) => row.count));
+      host.innerHTML = rows.slice(0, 10).map((row, idx) => `
+        <div class="space-y-1" style="animation-delay:${idx * 60}ms">
+          <div class="flex justify-between gap-2 text-xs">
+            <span class="font-semibold truncate">${escapeHTML(row.label)}</span>
+            <span class="shrink-0 text-muted">${row.count}</span>
+          </div>
+          <div class="h-2 rounded-full bg-ivory overflow-hidden"><div class="admin-progress-bar h-full bg-terracotta rounded-full" style="width:0%" data-width="${(row.count / max) * 100}%"></div></div>
+        </div>`).join("");
+      requestAnimationFrame(() => {
+        host.querySelectorAll(".admin-progress-bar").forEach((bar) => {
+          bar.style.width = bar.dataset.width;
+        });
+      });
+    }
+
+    function renderLogEvents(events) {
+      const host = document.getElementById("logs-events");
+      if (!host) return;
+      if (!events.length) {
+        host.innerHTML = `<p class="text-xs text-muted">${supabaseConfigured() ? "No activity yet." : "Supabase is not configured."}</p>`;
+        return;
+      }
+      const eventLabels = {
+        visit: "Visit",
+        heartbeat: "Active",
+        product_view: "Product View"
+      };
+      host.innerHTML = `
+        <table class="w-full min-w-[760px] text-left text-xs">
+          <thead class="text-[10px] uppercase tracking-wider text-muted">
+            <tr>
+              <th class="py-2 pr-3">Time</th>
+              <th class="py-2 pr-3">Event</th>
+              <th class="py-2 pr-3">Visitor</th>
+              <th class="py-2 pr-3">Product / Page</th>
+              <th class="py-2 pr-3">Location</th>
+              <th class="py-2 pr-3">Device</th>
+              <th class="py-2">Referrer</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${events.slice(0, 80).map((event) => {
+              const location = [event.city, event.country || event.country_code].filter(Boolean).join(", ") || "Unknown";
+              const device = [event.device_type, event.browser, event.os].filter(Boolean).join(" / ") || "Unknown";
+              return `
+                <tr class="border-t border-charcoal/10 align-top">
+                  <td class="py-2 pr-3 whitespace-nowrap">${escapeHTML(visitorLogTime(event.occurred_at))}</td>
+                  <td class="py-2 pr-3 font-semibold">${escapeHTML(eventLabels[event.event_type] || event.event_type || "Event")}</td>
+                  <td class="py-2 pr-3 font-mono">${escapeHTML(String(event.device_id || "").slice(0, 8) || "—")}</td>
+                  <td class="py-2 pr-3">${escapeHTML(event.product_name || event.product_id || event.page || event.path || "—")}</td>
+                  <td class="py-2 pr-3">${escapeHTML(location)}</td>
+                  <td class="py-2 pr-3">${escapeHTML(device)}</td>
+                  <td class="py-2">${escapeHTML(event.referrer || "Direct")}</td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    function renderVisitorLogs() {
+      const now = Date.now();
+      const recentEvents = visitorLogs.filter((event) => now - Date.parse(event.occurred_at || "") < 120000);
+      const todayEvents = visitorLogs.filter((event) => now - Date.parse(event.occurred_at || "") < 86400000);
+      const liveIds = new Set(recentEvents.map((event) => event.device_id || event.session_id).filter(Boolean));
+      const todayIds = new Set(todayEvents.map((event) => event.device_id || event.session_id).filter(Boolean));
+      const productViews = visitorLogs.filter((event) => event.event_type === "product_view");
+      const pages = new Set(visitorLogs.map((event) => event.path || event.page).filter(Boolean));
+
+      const statsHost = document.getElementById("logs-stats");
+      if (statsHost) {
+        statsHost.innerHTML = [
+          { label: "Live Visitors", value: liveIds.size, icon: "fa-users", tone: "text-emerald-700" },
+          { label: "Visitors Today", value: todayIds.size, icon: "fa-user-clock", tone: "text-terracotta" },
+          { label: "Product Views", value: productViews.length, icon: "fa-eye", tone: "text-terracotta" },
+          { label: "Pages Tracked", value: pages.size, icon: "fa-diagram-project", tone: "text-amber-700" }
+        ].map((item) => `
+          <div class="admin-card bg-sand/60 p-4 rounded-2xl border border-charcoal/10 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] uppercase tracking-wider text-muted">${item.label}</span>
+              <i class="fa-solid ${item.icon} ${item.tone}"></i>
+            </div>
+            <p class="font-serif text-2xl font-semibold text-charcoal">${item.value.toLocaleString("en-PK")}</p>
+          </div>`).join("");
+      }
+
+      const productCounts = new Map();
+      productViews.forEach((event) => {
+        const key = String(event.product_id || event.product_name || "");
+        if (!key) return;
+        const row = productCounts.get(key) || { label: event.product_name || `Product ${key}`, count: 0 };
+        row.count += 1;
+        productCounts.set(key, row);
+      });
+      renderLogBars("logs-top-products", [...productCounts.values()].sort((a, b) => b.count - a.count), "No product views yet.");
+      renderLogBars("logs-countries", countUniqueCountries(visitorLogs), "No country data yet.");
+
+      const deviceHost = document.getElementById("logs-devices");
+      if (deviceHost) {
+        const summary = [
+          ...countLogValues(visitorLogs, "device_type", "Device: "),
+          ...countLogValues(visitorLogs, "browser", "Browser: "),
+          ...countLogValues(visitorLogs, "os", "OS: ")
+        ].slice(0, 12);
+        deviceHost.innerHTML = summary.length
+          ? summary.map((row) => `
+            <div class="admin-card p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
+              <span class="font-semibold truncate">${escapeHTML(row.label)}</span>
+              <span class="text-muted">${row.count}</span>
+            </div>`).join("")
+          : '<p class="text-xs text-muted col-span-full">No device data yet.</p>';
+      }
+
+      renderLogEvents(visitorLogs);
+    }
+
+    async function loadVisitorLogs(announce = false) {
+      if (visitorLogsLoading) return;
+      visitorLogsLoading = true;
+      const button = document.getElementById("logs-refresh-btn");
+      const originalHTML = button ? button.innerHTML : "";
+      if (button) {
+        button.disabled = true;
+        button.innerHTML = '<span>Loading logs...</span>';
+      }
+      try {
+        if (!supabaseConfigured()) {
+          visitorLogs = [];
+          renderVisitorLogs();
+          if (announce) showToast("Supabase is not configured.");
+          return;
+        }
+        const since = new Date(Date.now() - (7 * 24 * 60 * 60 * 1000)).toISOString();
+        visitorLogs = await loadAnalyticsEvents(since, 5000);
+        renderVisitorLogs();
+      } catch (error) {
+        if (announce) showToast("Visitor logs failed to load.");
+      } finally {
+        visitorLogsLoading = false;
+        if (button) {
+          button.disabled = false;
+          button.innerHTML = originalHTML;
+        }
+      }
     }
 
     function adminSetStatus(orderId, status) {
@@ -1124,6 +1341,7 @@
       document.querySelectorAll(".admin-tab").forEach((btn) => {
         btn.addEventListener("click", () => switchAdminTab(btn.dataset.tab));
       });
+      document.getElementById("logs-refresh-btn").addEventListener("click", () => loadVisitorLogs(true));
 
       document.getElementById("admin-order-filter").addEventListener("change", renderAdminOrders);
       document.getElementById("admin-delete-all-orders-btn").addEventListener("click", adminDeleteAllOrders);

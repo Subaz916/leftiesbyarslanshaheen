@@ -2,6 +2,7 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBsemp1eHl3bXhvamdhcnFhY2dkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjI2NzQsImV4cCI6MjExMTMzODY3NH0.a2IW1mDS0nkeUEuAjOt9cd8rPnHNEJBEsLNj9J_wTHM";
     const SUPABASE_STATE_ID = 1;
     const SUPABASE_STATE_TABLE = "store_state";
+    const SUPABASE_ANALYTICS_TABLE = "analytics_events";
     const SUPABASE_STORAGE_BUCKET = "product-images";
     const STORE_CACHE_DB_NAME = "lefties-store-cache";
     const STORE_CACHE_STORE_NAME = "state";
@@ -38,6 +39,28 @@
         }, { onConflict: "id" });
 
       if (result.error) throw result.error;
+    }
+
+    async function saveAnalyticsEvent(event) {
+      if (!supabaseClient) return false;
+      const result = await supabaseClient
+        .from(SUPABASE_ANALYTICS_TABLE)
+        .insert([event]);
+      return !result.error;
+    }
+
+    async function loadAnalyticsEvents(since = "", limit = 5000) {
+      if (!supabaseClient) return [];
+      let query = supabaseClient
+        .from(SUPABASE_ANALYTICS_TABLE)
+        .select("*");
+      if (since) query = query.gte("occurred_at", since);
+      query = query
+        .order("occurred_at", { ascending: false })
+        .limit(limit);
+      const result = await query;
+      if (result.error) return [];
+      return Array.isArray(result.data) ? result.data : [];
     }
 
     function storageImagePath(file, folder) {

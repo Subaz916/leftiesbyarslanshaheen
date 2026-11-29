@@ -1824,6 +1824,1069 @@
       }
     }
 
+    body[data-page="lefi-ai"] {
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(200, 90, 50, 0.1), transparent 32%),
+        radial-gradient(circle at 85% 20%, rgba(20, 20, 20, 0.07), transparent 30%),
+        #FAF9F6;
+    }
+
+    body[data-page="lefi-ai"] .ai-page {
+      isolation: isolate;
+    }
+
+    body[data-page="lefi-ai"] .ai-orb {
+      position: absolute;
+      z-index: -1;
+      border-radius: 999px;
+      pointer-events: none;
+      filter: blur(5px);
+      animation: aiDrift 14s ease-in-out infinite alternate;
+    }
+
+    body[data-page="lefi-ai"] .ai-orb-one {
+      width: 280px;
+      height: 280px;
+      top: 4%;
+      left: -80px;
+      background: radial-gradient(circle at 40% 40%, rgba(200, 90, 50, 0.16), transparent 70%);
+    }
+
+    body[data-page="lefi-ai"] .ai-orb-two {
+      width: 340px;
+      height: 340px;
+      right: -120px;
+      bottom: 2%;
+      background: radial-gradient(circle at 50% 50%, rgba(20, 20, 20, 0.1), transparent 70%);
+      animation-delay: -6s;
+    }
+
+    body[data-page="lefi-ai"] .ai-hero {
+      animation: aiRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    body[data-page="lefi-ai"] .ai-hero-badge {
+      animation: aiPulseSoft 3.2s ease-in-out infinite;
+    }
+
+    body[data-page="lefi-ai"] .ai-shell {
+      animation: aiRise 0.9s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    body[data-page="lefi-ai"] .ai-avatar {
+      box-shadow: 0 12px 28px rgba(20, 20, 20, 0.2);
+      animation: aiFloat 5s ease-in-out infinite;
+    }
+
+    body[data-page="lefi-ai"] .ai-online-dot {
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.16);
+      animation: aiPulseSoft 2.4s ease-in-out infinite;
+    }
+
+    body[data-page="lefi-ai"] .ai-chat-log {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(200, 90, 50, 0.45) transparent;
+    }
+
+    body[data-page="lefi-ai"] .ai-chat-log::-webkit-scrollbar {
+      width: 7px;
+    }
+
+    body[data-page="lefi-ai"] .ai-chat-log::-webkit-scrollbar-thumb {
+      background: rgba(200, 90, 50, 0.4);
+      border-radius: 999px;
+    }
+
+    body[data-page="lefi-ai"] .ai-message {
+      animation: aiMessageIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    body[data-page="lefi-ai"] .ai-bubble-bot {
+      background: #FFFFFF;
+      border: 1px solid rgba(20, 20, 20, 0.08);
+      box-shadow: 0 8px 24px rgba(20, 20, 20, 0.06);
+      border-bottom-left-radius: 6px;
+    }
+
+    body[data-page="lefi-ai"] .ai-bubble-user {
+      background: #141414;
+      color: #FAF9F6;
+      border-bottom-right-radius: 6px;
+      box-shadow: 0 8px 24px rgba(20, 20, 20, 0.16);
+    }
+
+    body[data-page="lefi-ai"] .ai-message-icon-user {
+      box-shadow: 0 8px 20px rgba(200, 90, 50, 0.28);
+    }
+
+    body[data-page="lefi-ai"] .ai-typing {
+      gap: 6px;
+      min-width: 74px;
+    }
+
+    body[data-page="lefi-ai"] .ai-typing-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #C85A32;
+      animation: aiTyping 1.1s ease-in-out infinite;
+    }
+
+    body[data-page="lefi-ai"] .ai-typing-dot:nth-child(2) { animation-delay: 0.15s; }
+    body[data-page="lefi-ai"] .ai-typing-dot:nth-child(3) { animation-delay: 0.3s; }
+
+    body[data-page="lefi-ai"] .ai-chip {
+      transition: transform 0.3s ease, border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    body[data-page="lefi-ai"] .ai-chip:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(20, 20, 20, 0.08);
+    }
+
+    body[data-page="lefi-ai"] #ai-chat-input {
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    body[data-page="lefi-ai"] #ai-chat-input:focus {
+      box-shadow: 0 0 0 4px rgba(200, 90, 50, 0.1);
+    }
+
+    body[data-page="lefi-ai"] #ai-send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    body[data-page="lefi-ai"] .ai-inline-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: #141414;
+      color: #FAF9F6;
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.3s ease, background-color 0.3s ease;
+    }
+
+    body[data-page="lefi-ai"] .ai-inline-link:hover {
+      transform: translateY(-2px);
+      background: #C85A32;
+    }
+
+    body[data-page="lefi-ai"] .ai-order-card {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(200, 90, 50, 0.22);
+      background: linear-gradient(145deg, #FAF9F6, #F2EFE9);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    body[data-page="lefi-ai"] .ai-order-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(20, 20, 20, 0.08);
+    }
+
+    body[data-page="lefi-ai"] .ai-order-label {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #C85A32;
+    }
+
+    body[data-page="lefi-ai"] .ai-order-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #141414;
+      margin-top: 2px;
+    }
+
+    body[data-page="lefi-ai"] .ai-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: #141414;
+      color: #FAF9F6;
+      font-size: 10px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    body[data-page="lefi-ai"] .ai-progress-wrap {
+      margin-top: 12px;
+    }
+
+    body[data-page="lefi-ai"] .ai-progress-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      color: #5C5A55;
+    }
+
+    body[data-page="lefi-ai"] .ai-progress-track {
+      height: 6px;
+      margin-top: 6px;
+      border-radius: 999px;
+      background: rgba(20, 20, 20, 0.1);
+      overflow: hidden;
+    }
+
+    body[data-page="lefi-ai"] .ai-progress-track span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #C85A32, #A84622);
+      transition: width 0.6s ease;
+    }
+
+    body[data-page="lefi-ai"] .ai-order-block {
+      margin-top: 13px;
+      padding-top: 11px;
+      border-top: 1px solid rgba(20, 20, 20, 0.08);
+    }
+
+    body[data-page="lefi-ai"] .ai-order-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #141414;
+      margin-bottom: 8px;
+    }
+
+    body[data-page="lefi-ai"] .ai-order-title i {
+      color: #C85A32;
+    }
+
+    body[data-page="lefi-ai"] .ai-order-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 12px;
+      font-size: 11px;
+    }
+
+    body[data-page="lefi-ai"] .ai-order-grid div {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    body[data-page="lefi-ai"] .ai-order-grid span {
+      color: #5C5A55;
+    }
+
+    body[data-page="lefi-ai"] .ai-order-grid strong {
+      color: #141414;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    body[data-page="lefi-ai"] .ai-order-items {
+      display: grid;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    body[data-page="lefi-ai"] .ai-order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    body[data-page="lefi-ai"] .ai-order-totals {
+      grid-template-columns: 1fr;
+    }
+
+    body[data-page="lefi-ai"] .ai-total-highlight {
+      margin-top: 3px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(20, 20, 20, 0.15);
+      color: #C85A32;
+    }
+
+    body[data-page="lefi-ai"] .ai-total-highlight strong {
+      color: #C85A32;
+    }
+
+    body[data-page="lefi-ai"] .ai-timeline {
+      display: grid;
+      gap: 9px;
+      font-size: 11px;
+    }
+
+    body[data-page="lefi-ai"] .ai-timeline li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      color: #5C5A55;
+    }
+
+    body[data-page="lefi-ai"] .ai-timeline li.is-done {
+      color: #141414;
+    }
+
+    body[data-page="lefi-ai"] .ai-step-dot {
+      flex: 0 0 auto;
+      width: 21px;
+      height: 21px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      border: 1px solid rgba(20, 20, 20, 0.15);
+      background: #FFFFFF;
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    body[data-page="lefi-ai"] .ai-timeline li.is-done .ai-step-dot {
+      border-color: #C85A32;
+      background: #C85A32;
+      color: #FFFFFF;
+    }
+
+    body[data-page="lefi-ai"] .ai-timeline strong,
+    body[data-page="lefi-ai"] .ai-timeline em,
+    body[data-page="lefi-ai"] .ai-timeline small {
+      display: block;
+    }
+
+    body[data-page="lefi-ai"] .ai-timeline em {
+      font-style: normal;
+      color: #5C5A55;
+      margin-top: 2px;
+    }
+
+    body[data-page="lefi-ai"] .ai-timeline small {
+      color: #C85A32;
+      margin-top: 2px;
+    }
+
+    body[data-page="lefi-ai"] .ai-order-other {
+      margin-top: 12px;
+      font-size: 10px;
+      color: #5C5A55;
+    }
+
+    body[data-page="lefi-ai"] .ai-order-other > div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    body[data-page="lefi-ai"] .ai-order-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(20, 20, 20, 0.12);
+      background: #FFFFFF;
+      color: #141414;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    body[data-page="lefi-ai"] .ai-order-switch:hover {
+      transform: translateY(-2px);
+      border-color: #C85A32;
+    }
+
+    body[data-page="lefi-ai"] .ai-order-open {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: #C85A32;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.3s ease, background-color 0.3s ease;
+    }
+
+    body[data-page="lefi-ai"] .ai-order-open:hover {
+      transform: translateY(-2px);
+      background: #A84622;
+    }
+
+    body[data-page="lefi-ai"] .ai-ceo-card {
+      margin-top: 10px;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(200, 90, 50, 0.35);
+      background: linear-gradient(145deg, #141414, #2A1711);
+      color: #FAF9F6;
+      box-shadow: 0 16px 34px rgba(20, 20, 20, 0.18);
+    }
+
+    body[data-page="lefi-ai"] .ai-ceo-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #F4A78C;
+      margin-bottom: 8px;
+    }
+
+    body[data-page="lefi-ai"] .ai-ceo-card p {
+      color: rgba(250, 249, 246, 0.72);
+      font-size: 12px;
+    }
+
+    body[data-page="lefi-ai"] .ai-ceo-person {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    body[data-page="lefi-ai"] .ai-ceo-avatar {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #C85A32, #A84622);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    body[data-page="lefi-ai"] .ai-ceo-number {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700 !important;
+      color: #FAF9F6 !important;
+    }
+
+    body[data-page="lefi-ai"] .ai-whatsapp-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 999px;
+      background: #25D366;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    body[data-page="lefi-ai"] .ai-whatsapp-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(37, 211, 102, 0.25);
+    }
+
+    @keyframes aiRise {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes aiMessageIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes aiDrift {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(20px, -18px, 0) scale(1.08); }
+    }
+
+    @keyframes aiFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes aiPulseSoft {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.08); opacity: 0.78; }
+    }
+
+    @keyframes aiTyping {
+      0%, 100% { transform: translateY(0); opacity: 0.45; }
+      50% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .ai-floating-btn {
+      animation: aiFloat 4.2s ease-in-out infinite;
+    }
+
+    .ai-floating-ring {
+      position: absolute;
+      inset: -6px;
+      border: 1px solid rgba(200, 90, 50, 0.45);
+      border-radius: 999px;
+      animation: aiPulseSoft 2.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .ai-floating-label {
+      position: absolute;
+      right: calc(100% + 10px);
+      top: 50%;
+      transform: translate(8px, -50%);
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: #141414;
+      color: #FAF9F6;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .ai-floating-btn:hover .ai-floating-label {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
+
+    body[data-page="lefi-ai"] .ai-grid-bg {
+      background-image:
+        linear-gradient(rgba(20, 20, 20, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(20, 20, 20, 0.035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      -webkit-mask-image: linear-gradient(to bottom, black, transparent 92%);
+      mask-image: linear-gradient(to bottom, black, transparent 92%);
+    }
+
+    body[data-page="lefi-ai"] .ai-beam {
+      position: absolute;
+      z-index: -1;
+      height: 1px;
+      border-radius: 999px;
+      pointer-events: none;
+      animation: aiBeam 11s ease-in-out infinite alternate;
+    }
+
+    body[data-page="lefi-ai"] .ai-beam-one {
+      width: 46%;
+      top: 18%;
+      right: 4%;
+      background: linear-gradient(90deg, transparent, rgba(200, 90, 50, 0.45), transparent);
+      transform: rotate(-18deg);
+    }
+
+    body[data-page="lefi-ai"] .ai-beam-two {
+      width: 38%;
+      bottom: 14%;
+      left: 2%;
+      background: linear-gradient(90deg, transparent, rgba(20, 20, 20, 0.22), transparent);
+      transform: rotate(14deg);
+      animation-delay: -4s;
+    }
+
+    body[data-page="lefi-ai"] .ai-hero {
+      animation: aiHeroIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    body[data-page="lefi-ai"] .ai-metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(20, 20, 20, 0.1);
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 6px 18px rgba(20, 20, 20, 0.05);
+      font-size: 10px;
+      font-weight: 700;
+      color: #5C5A55;
+      transition: transform 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+    }
+
+    body[data-page="lefi-ai"] .ai-metric-pill:hover {
+      transform: translateY(-2px);
+      border-color: rgba(200, 90, 50, 0.4);
+      background: #FFFFFF;
+    }
+
+    body[data-page="lefi-ai"] .ai-mascot {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      animation: aiRise 1s 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    body[data-page="lefi-ai"] .ai-mascot-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      border: 1px solid rgba(200, 90, 50, 0.32);
+      animation: aiSpinSlow 18s linear infinite;
+    }
+
+    body[data-page="lefi-ai"] .ai-mascot-ring::after {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #C85A32;
+      box-shadow: 0 0 0 6px rgba(200, 90, 50, 0.12), 0 0 20px rgba(200, 90, 50, 0.5);
+    }
+
+    body[data-page="lefi-ai"] .ai-mascot-ring-two {
+      inset: 24px;
+      border-style: dashed;
+      border-color: rgba(20, 20, 20, 0.18);
+      animation-direction: reverse;
+      animation-duration: 12s;
+    }
+
+    body[data-page="lefi-ai"] .ai-mascot-core {
+      position: absolute;
+      inset: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 32px;
+      background: linear-gradient(145deg, #141414, #2A1711);
+      color: #FAF9F6;
+      font-size: 38px;
+      box-shadow: 0 22px 45px rgba(20, 20, 20, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      animation: aiFloat 5s ease-in-out infinite;
+    }
+
+    body[data-page="lefi-ai"] .ai-mascot-glow {
+      position: absolute;
+      inset: -14px;
+      border-radius: inherit;
+      border: 1px solid rgba(200, 90, 50, 0.4);
+      animation: aiPulseSoft 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    body[data-page="lefi-ai"] .ai-mascot-chip {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(20, 20, 20, 0.1);
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 12px 24px rgba(20, 20, 20, 0.1);
+      font-size: 10px;
+      font-weight: 700;
+      animation: aiChipFloat 5.5s ease-in-out infinite;
+    }
+
+    body[data-page="lefi-ai"] .ai-mascot-chip-one { top: 12%; left: -12%; }
+    body[data-page="lefi-ai"] .ai-mascot-chip-two { top: 42%; right: -16%; animation-delay: -1.8s; }
+    body[data-page="lefi-ai"] .ai-mascot-chip-three { bottom: 8%; left: 2%; animation-delay: -3.4s; }
+
+    body[data-page="lefi-ai"] .ai-sidebar {
+      animation: aiRise 0.9s 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    body[data-page="lefi-ai"] .ai-panel {
+      border: 1px solid rgba(20, 20, 20, 0.1);
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 14px 34px rgba(20, 20, 20, 0.06);
+      backdrop-filter: blur(12px);
+      transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    body[data-page="lefi-ai"] .ai-panel:hover {
+      transform: translateY(-3px);
+      border-color: rgba(200, 90, 50, 0.28);
+      box-shadow: 0 20px 44px rgba(20, 20, 20, 0.09);
+    }
+
+    body[data-page="lefi-ai"] .ai-panel-kicker {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #C85A32;
+    }
+
+    body[data-page="lefi-ai"] .ai-core-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #22C55E;
+      box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.14);
+      animation: aiPulseSoft 2.4s ease-in-out infinite;
+    }
+
+    body[data-page="lefi-ai"] .ai-waveform {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      height: 34px;
+      padding: 0 2px;
+    }
+
+    body[data-page="lefi-ai"] .ai-waveform span {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(to top, #C85A32, #A84622);
+      animation: aiWave 1.4s ease-in-out infinite;
+    }
+
+    body[data-page="lefi-ai"] .ai-waveform span:nth-child(2n) { animation-delay: -0.2s; }
+    body[data-page="lefi-ai"] .ai-waveform span:nth-child(3n) { animation-delay: -0.5s; }
+    body[data-page="lefi-ai"] .ai-waveform span:nth-child(4n) { animation-delay: -0.8s; }
+
+    body[data-page="lefi-ai"] .ai-status-rows {
+      display: grid;
+      gap: 7px;
+      font-size: 11px;
+    }
+
+    body[data-page="lefi-ai"] .ai-status-rows div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 7px;
+      border-bottom: 1px dashed rgba(20, 20, 20, 0.1);
+    }
+
+    body[data-page="lefi-ai"] .ai-status-rows div:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    body[data-page="lefi-ai"] .ai-status-rows span {
+      color: #5C5A55;
+    }
+
+    body[data-page="lefi-ai"] .ai-snapshot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    body[data-page="lefi-ai"] .ai-snapshot-card {
+      display: grid;
+      justify-items: start;
+      gap: 4px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(20, 20, 20, 0.1);
+      background: rgba(242, 239, 233, 0.7);
+      cursor: pointer;
+      transition: transform 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+    }
+
+    body[data-page="lefi-ai"] .ai-snapshot-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(200, 90, 50, 0.4);
+      background: #FFFFFF;
+    }
+
+    body[data-page="lefi-ai"] .ai-snapshot-card strong {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    body[data-page="lefi-ai"] .ai-snapshot-card span {
+      font-size: 10px;
+      color: #5C5A55;
+    }
+
+    body[data-page="lefi-ai"] .ai-ceo-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 16px;
+      border: 1px solid rgba(200, 90, 50, 0.24);
+      background: linear-gradient(135deg, rgba(200, 90, 50, 0.12), rgba(255, 255, 255, 0.6));
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    body[data-page="lefi-ai"] .ai-ceo-mini:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(200, 90, 50, 0.14);
+    }
+
+    body[data-page="lefi-ai"] .ai-ceo-mini-avatar {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 11px;
+      background: linear-gradient(145deg, #C85A32, #A84622);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    body[data-page="lefi-ai"] .ai-command-list {
+      display: grid;
+      gap: 7px;
+    }
+
+    body[data-page="lefi-ai"] .ai-command-list button {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(20, 20, 20, 0.08);
+      background: rgba(255, 255, 255, 0.66);
+      color: #141414;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+    }
+
+    body[data-page="lefi-ai"] .ai-command-list button:hover {
+      transform: translateX(3px);
+      border-color: rgba(200, 90, 50, 0.35);
+      background: #FFFFFF;
+    }
+
+    body[data-page="lefi-ai"] .ai-toolbar {
+      position: relative;
+      overflow: hidden;
+    }
+
+    body[data-page="lefi-ai"] .ai-toolbar::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 32%;
+      background: linear-gradient(90deg, transparent, rgba(200, 90, 50, 0.08), transparent);
+      animation: aiToolbarSheen 8s linear infinite;
+      pointer-events: none;
+    }
+
+    body[data-page="lefi-ai"] .ai-composer {
+      transition: box-shadow 0.3s ease, background-color 0.3s ease;
+    }
+
+    body[data-page="lefi-ai"] .ai-composer:focus-within {
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: inset 0 1px 0 rgba(200, 90, 50, 0.12);
+    }
+
+    @keyframes aiHeroIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes aiBeam {
+      from { transform: translateX(-12%) rotate(-16deg); opacity: 0.45; }
+      to { transform: translateX(12%) rotate(-16deg); opacity: 1; }
+    }
+
+    @keyframes aiSpinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes aiWave {
+      0%, 100% { height: 8px; opacity: 0.55; }
+      50% { height: 28px; opacity: 1; }
+    }
+
+    @keyframes aiChipFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes aiToolbarSheen {
+      from { left: -35%; }
+      to { left: 105%; }
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-toggle.is-off {
+      border: 1px solid rgba(20, 20, 20, 0.1);
+      background: rgba(242, 239, 233, 0.85);
+      color: #141414;
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-toggle.is-off:hover {
+      background: #FFFFFF;
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-select {
+      max-width: 170px;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-select:hover,
+    body[data-page="lefi-ai"] .ai-voice-select:focus {
+      border-color: rgba(200, 90, 50, 0.45);
+      background: #FFFFFF;
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-note {
+      position: relative;
+      display: block;
+      width: min(100%, 360px);
+      padding: 8px 11px 9px;
+      border-radius: 14px 14px 6px 14px;
+      background: linear-gradient(135deg, #C85A32, #8E3C1F);
+      box-shadow: 0 10px 22px rgba(142, 60, 31, 0.22);
+      color: #FFFFFF;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.3s ease;
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-note::before {
+      content: "";
+      position: absolute;
+      left: -6px;
+      bottom: 0;
+      border-style: solid;
+      border-width: 0 0 10px 8px;
+      border-color: transparent transparent transparent #8E3C1F;
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-note:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(142, 60, 31, 0.28);
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-note[data-state="off"],
+    body[data-page="lefi-ai"] .ai-voice-note[data-state="unsupported"] {
+      opacity: 0.72;
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-play {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #8E3C1F;
+      box-shadow: 0 6px 14px rgba(80, 32, 15, 0.22);
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-play:hover {
+      transform: scale(1.07);
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-track {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+      height: 30px;
+      overflow: hidden;
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-bar {
+      width: 3px;
+      flex: 0 0 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.48);
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-bar.is-played {
+      background: #FFFFFF;
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-note.is-speaking .ai-voice-bar.is-played {
+      animation: aiVoicePulse 0.9s ease-in-out infinite;
+      animation-delay: calc(var(--voice-index) * -0.05s);
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-note.is-paused .ai-voice-bar.is-played {
+      animation-play-state: paused;
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-time {
+      min-width: 34px;
+      color: rgba(255, 255, 255, 0.94);
+      font-size: 10px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    body[data-page="lefi-ai"] .ai-voice-text {
+      display: -webkit-box;
+      margin-top: 6px;
+      overflow: hidden;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 10px;
+      line-height: 1.35;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    @keyframes aiVoicePulse {
+      0%, 100% { transform: scaleY(0.82); }
+      50% { transform: scaleY(1.18); }
+    }
+
+    @media (max-width: 640px) {
+      body[data-page="lefi-ai"] .ai-voice-note { width: min(100%, 285px); }
+      body[data-page="lefi-ai"] .ai-voice-bar { width: 2px; flex-basis: 2px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       #site-preloader {
         transition: none;
@@ -1842,6 +2905,19 @@
       }
 
       body[data-page="privacy-policy"] .policy-card {
+        opacity: 1;
+        transform: none;
+      }
+
+      body[data-page="lefi-ai"] *,
+      body[data-page="lefi-ai"] *::before,
+      body[data-page="lefi-ai"] *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+
+      body[data-page="lefi-ai"] .ai-message {
         opacity: 1;
         transform: none;
       }

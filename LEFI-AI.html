@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lefi AI — Lefties Brand Arslan Shaheen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF9F6', sand: '#F2EFE9', charcoal: '#141414', muted: '#5C5A55',
+            terracotta: '#C85A32', terracottaDark: '#A84622',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'], serif: ['Cormorant Garamond', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-ivory text-charcoal antialiased selection:bg-terracotta selection:text-white" data-page="lefi-ai">
+
+  <header class="sticky top-0 z-40 glass-nav border-b border-charcoal/10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
+      <a href="index.html" class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-sand hover:bg-charcoal hover:text-ivory text-charcoal text-xs sm:text-sm font-semibold transition shrink-0">
+        <i class="fa-solid fa-arrow-left text-terracotta"></i>
+        <span>Store</span>
+      </a>
+      <div class="text-center">
+        <span class="font-serif text-lg font-bold tracking-[0.14em] text-charcoal block leading-none">LEFI AI</span>
+        <span class="text-[9px] font-semibold tracking-[0.28em] uppercase text-terracotta block mt-0.5">Lefties Support Desk</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="bulk-order.html" class="hidden md:inline-flex items-center gap-2 px-3 py-2 rounded-full bg-sand text-charcoal hover:bg-charcoal hover:text-ivory text-[11px] font-semibold transition">
+          <i class="fa-solid fa-handshake text-terracotta"></i>
+          B2B Desk
+        </a>
+        <a href="orders.html" class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-charcoal text-ivory hover:bg-terracotta text-[11px] sm:text-xs font-semibold transition">
+          <i class="fa-regular fa-clipboard"></i>
+          <span class="hidden sm:inline">My Orders</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="ai-page relative min-h-[calc(100vh-4rem)] px-3 sm:px-6 py-7 sm:py-10 overflow-hidden">
+    <div class="ai-grid-bg absolute inset-0 pointer-events-none"></div>
+    <div class="ai-beam ai-beam-one"></div>
+    <div class="ai-beam ai-beam-two"></div>
+    <div class="ai-orb ai-orb-one"></div>
+    <div class="ai-orb ai-orb-two"></div>
+
+    <div class="relative max-w-7xl mx-auto">
+      <div class="ai-hero grid md:grid-cols-[1fr_auto] gap-8 items-center mb-7">
+        <div class="space-y-4">
+          <div class="ai-hero-badge inline-flex items-center gap-2 px-4 py-2 rounded-full border border-terracotta/20 bg-white/70 text-[10px] font-bold uppercase tracking-[0.22em] text-terracotta shadow-sm">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            Built-In Store Intelligence
+          </div>
+          <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-semibold leading-[0.95]">Ask <span class="text-terracotta">Lefi AI</span></h1>
+          <p class="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">Track orders and bulk inquiries, understand COD and delivery, explore products, and reach Lefties leadership — all from one intelligent desk.</p>
+          <div class="flex flex-wrap gap-2.5">
+            <span class="ai-metric-pill"><i class="fa-solid fa-bolt text-terracotta"></i> Instant Answers</span>
+            <span class="ai-metric-pill"><i class="fa-solid fa-truck text-terracotta"></i> Full Order Status</span>
+            <span class="ai-metric-pill"><i class="fa-solid fa-boxes-stacked text-terracotta"></i> B2B Inquiry Tracking</span>
+            <span class="ai-metric-pill"><i class="fa-solid fa-crown text-terracotta"></i> CEO Direct Line</span>
+          </div>
+        </div>
+
+        <div class="ai-mascot hidden md:block">
+          <div class="ai-mascot-ring ai-mascot-ring-one"></div>
+          <div class="ai-mascot-ring ai-mascot-ring-two"></div>
+          <div class="ai-mascot-core">
+            <i class="fa-solid fa-robot"></i>
+            <span class="ai-mascot-glow"></span>
+          </div>
+          <span class="ai-mascot-chip ai-mascot-chip-one"><i class="fa-solid fa-truck text-terracotta"></i> Orders</span>
+          <span class="ai-mascot-chip ai-mascot-chip-two"><i class="fa-solid fa-handshake text-terracotta"></i> B2B</span>
+          <span class="ai-mascot-chip ai-mascot-chip-three"><i class="fa-brands fa-whatsapp text-terracotta"></i> CEO</span>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-[290px_1fr] gap-5 items-start">
+        <aside class="ai-sidebar space-y-4">
+          <div class="ai-panel ai-status-panel p-5">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="ai-panel-kicker">Lefi Core</p>
+                <h2 class="font-serif text-2xl font-semibold mt-1">System Online</h2>
+              </div>
+              <span class="ai-core-dot"></span>
+            </div>
+            <div class="ai-waveform mt-4" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="ai-status-rows mt-4">
+              <div><span>Engine</span><strong>Built-in</strong></div>
+              <div><span>Response</span><strong>Instant</strong></div>
+              <div><span>Coverage</span><strong>Store + CEO</strong></div>
+            </div>
+          </div>
+
+          <div class="ai-panel p-5">
+            <p class="ai-panel-kicker">Live Snapshot</p>
+            <div class="ai-snapshot-grid mt-3">
+              <button type="button" data-ai-suggestion="track my order" class="ai-snapshot-card">
+                <i class="fa-solid fa-truck text-terracotta"></i>
+                <strong id="ai-order-count">0</strong>
+                <span>Orders</span>
+              </button>
+              <button type="button" data-ai-suggestion="track my bulk inquiry" class="ai-snapshot-card">
+                <i class="fa-solid fa-boxes-stacked text-terracotta"></i>
+                <strong id="ai-bulk-count">0</strong>
+                <span>B2B Inquiries</span>
+              </button>
+            </div>
+            <button type="button" data-ai-suggestion="contact CEO" class="ai-ceo-mini">
+              <span class="ai-ceo-mini-avatar">AS</span>
+              <span class="min-w-0 text-left">
+                <strong class="block">Talk to CEO</strong>
+                <span class="block text-[10px] text-muted">Arslan Shaheen • WhatsApp</span>
+              </span>
+              <i class="fa-brands fa-whatsapp text-terracotta ml-auto"></i>
+            </button>
+          </div>
+
+          <div class="ai-panel p-5">
+            <p class="ai-panel-kicker">Quick Commands</p>
+            <div class="ai-command-list mt-3">
+              <button type="button" data-ai-suggestion="delivery charges"><i class="fa-solid fa-truck-fast text-terracotta"></i> Delivery Charges</button>
+              <button type="button" data-ai-suggestion="COD payment"><i class="fa-solid fa-hand-holding-dollar text-terracotta"></i> COD Payment</button>
+              <button type="button" data-ai-suggestion="product sizes"><i class="fa-solid fa-shirt text-terracotta"></i> Product Sizes</button>
+              <button type="button" data-ai-suggestion="review"><i class="fa-solid fa-star text-terracotta"></i> Verified Reviews</button>
+              <button type="button" data-ai-suggestion="privacy policy"><i class="fa-solid fa-shield-halved text-terracotta"></i> Privacy & Policy</button>
+            </div>
+          </div>
+        </aside>
+
+        <section class="ai-shell rounded-[2rem] border border-charcoal/10 bg-white/80 shadow-2xl backdrop-blur overflow-hidden">
+          <div class="ai-toolbar flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-charcoal/10 bg-sand/50">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="ai-avatar w-11 h-11 rounded-2xl bg-charcoal text-ivory grid place-items-center text-lg shrink-0">
+                <i class="fa-solid fa-robot"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold flex items-center gap-2">
+                  Lefi AI
+                  <span class="ai-online-dot w-2 h-2 rounded-full bg-green-500"></span>
+                </p>
+                <p class="text-[10px] text-muted">Online • Instant store answers</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="ai-voice-toggle" class="ai-voice-toggle inline-flex items-center gap-2 px-3 py-2 rounded-full bg-charcoal text-ivory text-[10px] font-semibold hover:bg-terracotta transition" aria-label="Toggle voice answers">
+                <i class="fa-solid fa-volume-high"></i>
+                <span class="hidden sm:inline">Voice On</span>
+              </button>
+              <select id="ai-voice-select" class="ai-voice-select max-w-[170px] px-2 py-2 rounded-full bg-ivory border border-charcoal/10 text-[10px] font-semibold" aria-label="Choose voice">
+                <option value="auto">Auto Female Hindi</option>
+              </select>
+              <span class="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-full bg-ivory border border-charcoal/10 text-[10px] font-semibold">
+                <i class="fa-solid fa-shield-heart text-terracotta"></i>
+                Private Chat
+              </span>
+              <a href="index.html" class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-ivory border border-charcoal/10 text-[11px] font-semibold hover:border-terracotta transition">
+                <i class="fa-solid fa-store text-terracotta"></i>
+                <span class="hidden sm:inline">Store</span>
+              </a>
+            </div>
+          </div>
+
+          <div id="ai-chat-log" class="ai-chat-log h-[54vh] min-h-[380px] lg:h-[62vh] overflow-y-auto px-4 sm:px-6 py-5 space-y-4">
+            <div class="ai-message ai-message-bot flex items-start gap-3">
+              <div class="ai-message-icon w-9 h-9 rounded-xl bg-charcoal text-ivory grid place-items-center text-xs shrink-0">
+                <i class="fa-solid fa-robot"></i>
+              </div>
+              <div class="ai-bubble ai-bubble-bot max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed">
+                <p>Assalam-o-Alaikum! I am <strong>Lefi AI</strong>, your built-in Lefties assistant.</p>
+                <ul class="list-disc pl-5 mt-2 space-y-1 text-muted">
+                  <li>Track COD orders and bulk B2B inquiries</li>
+                  <li>Explain delivery, COD, products, sizes, and B2B orders</li>
+                  <li>Show verified review steps and privacy details</li>
+                  <li>Connect you with Arslan Shaheen on WhatsApp</li>
+                </ul>
+                <p class="mt-3 text-xs text-terracotta font-semibold">Type “track my order” or “track my bulk inquiry” to begin.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="ai-suggestions px-4 sm:px-6 pb-3 flex flex-wrap gap-2">
+            <button type="button" data-ai-suggestion="track my order" class="ai-chip px-3 py-2 rounded-full bg-sand border border-charcoal/10 text-[11px] font-semibold hover:border-terracotta hover:bg-white transition"><i class="fa-solid fa-truck mr-1.5 text-terracotta"></i> Track My Order</button>
+            <button type="button" data-ai-suggestion="track my bulk inquiry" class="ai-chip px-3 py-2 rounded-full bg-sand border border-charcoal/10 text-[11px] font-semibold hover:border-terracotta hover:bg-white transition"><i class="fa-solid fa-boxes-stacked mr-1.5 text-terracotta"></i> Track Bulk Inquiry</button>
+            <button type="button" data-ai-suggestion="delivery charges" class="ai-chip px-3 py-2 rounded-full bg-sand border border-charcoal/10 text-[11px] font-semibold hover:border-terracotta hover:bg-white transition"><i class="fa-solid fa-truck-fast mr-1.5 text-terracotta"></i> Delivery Charges</button>
+            <button type="button" data-ai-suggestion="COD payment" class="ai-chip px-3 py-2 rounded-full bg-sand border border-charcoal/10 text-[11px] font-semibold hover:border-terracotta hover:bg-white transition"><i class="fa-solid fa-hand-holding-dollar mr-1.5 text-terracotta"></i> COD Payment</button>
+            <button type="button" data-ai-suggestion="B2B bulk order" class="ai-chip px-3 py-2 rounded-full bg-sand border border-charcoal/10 text-[11px] font-semibold hover:border-terracotta hover:bg-white transition"><i class="fa-solid fa-handshake mr-1.5 text-terracotta"></i> B2B Bulk Order</button>
+            <button type="button" data-ai-suggestion="contact CEO" class="ai-chip px-3 py-2 rounded-full bg-sand border border-charcoal/10 text-[11px] font-semibold hover:border-terracotta hover:bg-white transition"><i class="fa-solid fa-headset mr-1.5 text-terracotta"></i> Contact CEO</button>
+          </div>
+
+          <form id="ai-chat-form" class="ai-composer flex items-center gap-2 px-3 sm:px-5 py-4 border-t border-charcoal/10 bg-sand/40">
+            <div class="relative flex-1">
+              <i class="fa-regular fa-message absolute left-4 top-1/2 -translate-y-1/2 text-muted text-sm"></i>
+              <input id="ai-chat-input" type="text" autocomplete="off" placeholder="Ask about your order, delivery, COD..." class="w-full pl-11 pr-4 py-3.5 rounded-full border border-charcoal/15 bg-ivory text-sm outline-none focus:border-terracotta transition" />
+            </div>
+            <button type="submit" id="ai-send-btn" class="w-12 h-12 rounded-full bg-terracotta text-white grid place-items-center shadow-lg hover:bg-terracottaDark transition shrink-0" aria-label="Send message">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <p class="text-center text-[10px] text-muted mt-5">Built-in answers are instant. Custom questions go straight to Lefties leadership on WhatsApp.</p>
+    </div>
+  </main>
+
+  <div id="toast-notification" class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 max-w-[calc(100vw-2.5rem)] pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-charcoal text-ivory px-5 py-3 rounded-2xl shadow-xl border border-white/10 text-xs sm:text-sm font-medium flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+    <span id="toast-message">Saved</span>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="supabase.js"></script>
+  <script src="script.js"></script>
+  <script src="lefi-ai.js"></script>
+</body>
+</html>

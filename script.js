@@ -417,14 +417,21 @@
 
     function adminDeleteBulkInquiry(id) {
       if (!confirm("Delete this bulk inquiry?")) return;
+      const existed = bulkInquiries.some((item) => item.id === id);
       bulkInquiries = bulkInquiries.filter((item) => item.id !== id);
       saveBulkInquiries();
+      if (typeof renderAllAdmin === "function") renderAllAdmin();
+      if (existed && typeof showToast === "function") showToast("Bulk inquiry deleted.");
     }
 
     function adminDeleteAllBulkInquiries() {
       if (!confirm("Delete all bulk inquiries?")) return;
+      const count = bulkInquiries.length;
       bulkInquiries = [];
+      lastBulkInquiryId = "";
       saveBulkInquiries();
+      if (typeof renderAllAdmin === "function") renderAllAdmin();
+      if (typeof showToast === "function") showToast(count ? `${count} bulk inquiries deleted.` : "No bulk inquiries to delete.");
     }
 
     function getBulkInquiryItemSummary(inquiry) {
@@ -862,6 +869,22 @@
       (document.body || document.documentElement).appendChild(preloader);
     }
 
+    function ensureAIFloatingButton() {
+      if ((document.body && document.body.dataset.page) === "lefi-ai") return;
+      if (document.getElementById("lefi-ai-floating-btn")) return;
+      const button = document.createElement("a");
+      button.id = "lefi-ai-floating-btn";
+      button.href = "LEFI-AI.html";
+      button.className = "ai-floating-btn group fixed bottom-20 right-5 z-50 w-14 h-14 rounded-full bg-charcoal text-ivory grid place-items-center shadow-2xl hover:bg-terracotta transition";
+      button.setAttribute("aria-label", "Open Lefi AI");
+      button.innerHTML = `
+        <span class="ai-floating-ring"></span>
+        <i class="fa-solid fa-robot text-lg relative"></i>
+        <span class="ai-floating-label">Ask Lefi AI</span>
+      `;
+      (document.body || document.documentElement).appendChild(button);
+    }
+
     function hidePreloader() {
       const preloader = document.getElementById("site-preloader");
       if (!preloader || preloader.classList.contains("is-hidden")) return;
@@ -889,6 +912,7 @@
         } catch (error) {}
       });
 
+      ensureAIFloatingButton();
       applySiteConfig();
       renderCartBadges();
       renderOrderBadges();
